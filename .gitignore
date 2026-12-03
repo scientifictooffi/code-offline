@@ -16,3 +16,6 @@ yarn-error.log*
 .env.local
 
 .idea/
+
+# рабочие заметки, в репозиторий не попадают
+PLAN.md
