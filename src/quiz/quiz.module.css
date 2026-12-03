@@ -1,0 +1,43 @@
+.gate {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: var(--s-12) var(--s-6);
+}
+
+.title {
+  max-width: var(--measure);
+  margin: 0 0 var(--s-4);
+  font-size: var(--t-title);
+  font-weight: 500;
+  line-height: var(--lh-tight);
+}
+
+.note {
+  margin: 0 0 var(--s-8);
+  color: var(--c-text-dim);
+}
+
+.meta {
+  display: grid;
+  grid-template-columns: 9rem 1fr;
+  gap: var(--s-2) var(--s-4);
+  margin: 0;
+  padding-top: var(--s-4);
+  border-top: var(--rule);
+  font-family: var(--f-mono);
+  font-size: var(--t-label);
+  letter-spacing: var(--ls-label);
+  text-transform: uppercase;
+  color: var(--c-text-dim);
+}
+
+.meta dd {
+  margin: 0;
+}
+
+.id {
+  font-size: var(--t-body);
+  letter-spacing: 0.04em;
+  text-transform: none;
+  color: var(--c-text);
+}

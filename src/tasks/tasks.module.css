@@ -1,0 +1,229 @@
+.task {
+  padding: var(--s-6) var(--s-8) var(--s-8);
+}
+
+.intro {
+  margin-bottom: var(--s-6);
+}
+
+.head {
+  padding-bottom: var(--s-4);
+  margin-bottom: var(--s-6);
+  border-bottom: var(--rule);
+}
+
+.heading {
+  margin: 0 0 var(--s-2);
+  font-size: var(--t-title);
+  font-weight: 500;
+  line-height: var(--lh-tight);
+}
+
+.instruction {
+  margin: 0;
+  color: var(--c-text-dim);
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--s-8);
+  align-items: start;
+}
+
+.codeColumn,
+.questionColumn {
+  min-width: 0;
+}
+
+.selector {
+  display: flex;
+  margin-bottom: var(--s-3);
+  border: var(--rule);
+  border-radius: var(--radius);
+}
+
+.segment {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s-1);
+  padding: var(--s-2) var(--s-3);
+  border: 0;
+  border-right: var(--rule);
+  background: transparent;
+  font-family: var(--f-mono);
+  font-size: var(--t-small);
+  color: var(--c-text-dim);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease);
+}
+
+.segment:last-child {
+  border-right: 0;
+}
+
+.segment:hover {
+  background: var(--c-panel);
+}
+
+.segment[aria-pressed='true'] {
+  background: var(--c-panel-raised);
+  color: var(--c-text);
+}
+
+.checked {
+  font-size: var(--t-label);
+  letter-spacing: var(--ls-label);
+  text-transform: uppercase;
+  color: var(--c-teal);
+}
+
+.prompt {
+  margin: 0 0 var(--s-3);
+  font-size: var(--t-lead);
+}
+
+.answers {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.answers[data-kind='outputs'] {
+  border-top: var(--rule);
+}
+
+.answers[data-kind='outputs'] li {
+  border-bottom: var(--rule);
+}
+
+.answers[data-kind='operators'] {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--s-2);
+}
+
+.answer {
+  display: grid;
+  grid-template-columns: 2.5rem 1fr auto;
+  align-items: baseline;
+  width: 100%;
+  padding: var(--s-3);
+  border: 0;
+  background: transparent;
+  font-family: var(--f-mono);
+  font-size: var(--t-body);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease);
+}
+
+.answer:hover:not(:disabled) {
+  background: var(--c-panel);
+}
+
+.answerNumber {
+  font-size: var(--t-small);
+  color: var(--c-text-dim);
+}
+
+.operator {
+  width: 100%;
+  padding: var(--s-3) 0;
+  border: 1px solid var(--c-rule-strong);
+  border-radius: var(--radius);
+  background: transparent;
+  font-family: var(--f-mono);
+  font-size: var(--t-lead);
+  cursor: pointer;
+  transition:
+    border-color var(--dur-fast) var(--ease),
+    background-color var(--dur-fast) var(--ease);
+}
+
+.operator:hover:not(:disabled) {
+  border-color: var(--c-text);
+}
+
+.operator.picked {
+  border-color: var(--c-text);
+  background: var(--c-panel-raised);
+}
+
+.answer:disabled,
+.operator:disabled {
+  cursor: not-allowed;
+  color: var(--c-text-dim);
+}
+
+.wrong {
+  color: var(--c-amber) !important;
+  border-color: var(--c-amber-dim) !important;
+}
+
+.correct {
+  color: var(--c-teal) !important;
+  border-color: var(--c-teal) !important;
+}
+
+.mark {
+  font-size: var(--t-label);
+  letter-spacing: var(--ls-label);
+  text-transform: uppercase;
+}
+
+.operator .mark {
+  display: block;
+}
+
+.submitRow {
+  margin-top: var(--s-4);
+}
+
+.feedback {
+  margin-top: var(--s-4);
+}
+
+.feedback:empty {
+  display: none;
+}
+
+.fault {
+  margin: 0 0 var(--s-2);
+  color: var(--c-amber);
+}
+
+.reveal {
+  margin: 0 0 var(--s-2);
+  padding-left: var(--s-3);
+  border-left: 1px solid var(--c-amber);
+  max-width: var(--measure);
+}
+
+.reveal code {
+  padding: 0 0.3em;
+  background: var(--c-panel-raised);
+  border-radius: var(--radius);
+  font-family: var(--f-mono);
+  font-size: 0.9em;
+}
+
+.output {
+  margin: 0 0 var(--s-2);
+  font-family: var(--f-mono);
+  color: var(--c-teal);
+}
+
+@media (max-width: 719px) {
+  .task {
+    padding-left: var(--s-4);
+    padding-right: var(--s-4);
+  }
+  .columns {
+    grid-template-columns: 1fr;
+    gap: var(--s-6);
+  }
+}

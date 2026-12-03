@@ -1,0 +1,110 @@
+.shell {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
+.main {
+  flex: 1;
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: var(--s-8) var(--s-6) var(--s-16);
+}
+
+@media (max-width: 719px) {
+  .main {
+    padding: 0 0 var(--s-8);
+  }
+}
+
+.start {
+  padding: var(--s-16) 0 0;
+}
+
+.filmTitle {
+  margin: 0 0 var(--s-6);
+  padding-bottom: var(--s-4);
+  border-bottom: var(--rule);
+  font-family: var(--f-mono);
+  font-size: var(--t-display);
+  font-weight: 500;
+  line-height: var(--lh-tight);
+  letter-spacing: -0.01em;
+}
+
+.lede {
+  max-width: 44ch;
+  margin: 0 0 var(--s-8);
+  font-size: var(--t-lead);
+  color: var(--c-text-dim);
+}
+
+.startRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-6);
+}
+
+.hint {
+  font-family: var(--f-mono);
+  font-size: var(--t-label);
+  letter-spacing: var(--ls-label);
+  color: var(--c-text-dim);
+}
+
+@media (max-width: 719px) {
+  .start {
+    padding: var(--s-12) var(--s-4) 0;
+  }
+}
+
+/* страница исследователя */
+
+.data {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: var(--s-8) var(--s-6);
+}
+
+.dataTitle {
+  margin: 0 0 var(--s-6);
+  font-family: var(--f-mono);
+  font-size: var(--t-title);
+  font-weight: 500;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--f-mono);
+  font-size: var(--t-small);
+}
+
+.table th {
+  padding: var(--s-2) var(--s-3) var(--s-2) 0;
+  border-bottom: 1px solid var(--c-rule-strong);
+  text-align: left;
+  font-size: var(--t-label);
+  font-weight: 400;
+  letter-spacing: var(--ls-label);
+  text-transform: uppercase;
+  color: var(--c-text-dim);
+}
+
+.table td {
+  padding: var(--s-2) var(--s-3) var(--s-2) 0;
+  border-bottom: var(--rule);
+}
+
+.empty {
+  color: var(--c-text-dim);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-3);
+  margin-top: var(--s-6);
+}
