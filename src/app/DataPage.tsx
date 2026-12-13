@@ -1,60 +1,72 @@
 import { useState } from 'react';
-import { createLocalSink, downloadText, toCsv, toJson } from '@/analytics';
-import { Button } from '@/ui';
+import { Navigate, useSearchParams } from 'react-router-dom';
+import { readDataConfig } from '@/data/config';
+import { downloadText, eventsToCsv, toCsv, toJson } from '@/data/export';
+import { createJournal } from '@/data/journal';
+import { Button, PaperWindow } from '@/ui';
 import styles from './app.module.css';
 
-export function DataPage() {
-  const [sink] = useState(() => createLocalSink());
-  const [sessions, setSessions] = useState(() => sink.list());
+/** Ключ из адреса совпадает с VITE_DATA_KEY. Пустой ключ в сборке закрывает страницу совсем. */
+export function isDataKeyValid(provided: string | null, expected: string): boolean {
+  return expected !== '' && provided === expected;
+}
 
-  const clear = () => {
-    if (!window.confirm('Удалить все сохранённые сеансы с этого устройства?')) return;
-    sink.clear();
-    setSessions(sink.list());
-  };
+/** Служебная страница: только по ?key=<VITE_DATA_KEY>, без кнопки «Очистить». */
+export function DataRoute() {
+  const [params] = useSearchParams();
+  if (!isDataKeyValid(params.get('key'), readDataConfig().key)) return <Navigate to="/" replace />;
+  return <DataPage />;
+}
 
+function DataPage() {
+  const [entries] = useState(() => createJournal(window.localStorage).list());
   return (
-    <main className={styles.data}>
-      <h1 className={styles.dataTitle}>Сеансы</h1>
-      <table className={styles.table}>
-        <thead>
-          <tr>
-            <th scope="col">id</th>
-            <th scope="col">variant</th>
-            <th scope="col">startedAt</th>
-            <th scope="col">events</th>
-            <th scope="col">finished</th>
-          </tr>
-        </thead>
-        <tbody>
-          {sessions.length === 0 ? (
+    <PaperWindow title="Сеансы этого браузера">
+      <div className={styles.tableWrap}>
+        <table className={styles.table}>
+          <thead>
             <tr>
-              <td colSpan={5} className={styles.empty}>
-                Нет сохранённых сеансов.
-              </td>
+              <th scope="col">session_id</th>
+              <th scope="col">nickname</th>
+              <th scope="col">cell</th>
+              <th scope="col">is_test</th>
+              <th scope="col">step</th>
+              <th scope="col">events</th>
+              <th scope="col">finished</th>
             </tr>
-          ) : (
-            sessions.map((s) => (
-              <tr key={s.id}>
-                <td>{s.id}</td>
-                <td>{s.variant}</td>
-                <td>{s.startedAt}</td>
-                <td>{s.events.length}</td>
-                <td>{s.events.some((e) => e.type === 'film_completed') ? 'yes' : 'no'}</td>
+          </thead>
+          <tbody>
+            {entries.length === 0 ? (
+              <tr>
+                <td colSpan={7}>Нет сохранённых сеансов.</td>
               </tr>
-            ))
-          )}
-        </tbody>
-      </table>
+            ) : (
+              entries.map(({ session, events }) => (
+                <tr key={session.sessionId}>
+                  <td>{session.sessionId.slice(0, 8)}</td>
+                  <td>{session.nickname ?? ''}</td>
+                  <td>{session.cell}</td>
+                  <td>{String(session.isTest)}</td>
+                  <td>{session.step}</td>
+                  <td>{events.length}</td>
+                  <td>{String(session.finished)}</td>
+                </tr>
+              ))
+            )}
+          </tbody>
+        </table>
+      </div>
       <div className={styles.actions}>
-        <Button onClick={() => downloadText('code-offline.csv', 'text/csv;charset=utf-8', toCsv(sessions))}>
-          Скачать CSV
+        <Button onClick={() => downloadText('bot-sessions.csv', 'text/csv;charset=utf-8', toCsv(entries))}>
+          Скачать сеансы CSV
         </Button>
-        <Button onClick={() => downloadText('code-offline.json', 'application/json', toJson(sessions))}>
+        <Button onClick={() => downloadText('bot-events.csv', 'text/csv;charset=utf-8', eventsToCsv(entries))}>
+          Скачать события CSV
+        </Button>
+        <Button onClick={() => downloadText('bot-sessions.json', 'application/json', toJson(entries))}>
           Скачать JSON
         </Button>
-        <Button onClick={clear}>Очистить</Button>
       </div>
-    </main>
+    </PaperWindow>
   );
 }

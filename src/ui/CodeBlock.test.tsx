@@ -3,32 +3,40 @@ import { describe, expect, it } from 'vitest';
 import { CodeBlock } from './CodeBlock';
 import { tokenizeLine } from './tokenize';
 
-const CODE = `rain = True
-
-if rain:
-    print("Взять зонт")
-else:
-    print("Идти без зонта")`;
+const CODE = `name = input("Как вас зовут? ")
+print("Сәлем, " + ___ + "!")`;
 
 describe('CodeBlock', () => {
   it('keeps the line count and the indentation', () => {
-    const { container } = render(<CodeBlock code={CODE} />);
+    const { container } = render(<CodeBlock code={'if x:\n    print(1)'} />);
     const lines = container.querySelectorAll('[data-line]');
-    expect(lines).toHaveLength(6);
-    const source = (i: number) => lines[i].lastElementChild!.textContent;
-    expect(source(3)).toBe('    print("Взять зонт")');
-    expect(source(1)).toBe('');
-    expect(source(0)).toBe('rain = True');
+    expect(lines).toHaveLength(2);
+    expect(lines[1].lastElementChild!.textContent).toBe('    print(1)');
   });
 
-  it('tokenizes keywords, strings, numbers and comments', () => {
-    expect(tokenizeLine('if x >= 50:  # ok').map((t) => t.kind)).toEqual(['keyword', 'text', 'number', 'text', 'comment']);
-    expect(tokenizeLine('print("if 5")').map((t) => t.kind)).toEqual(['keyword', 'text', 'string', 'text']);
+  it('tokenizes functions, operators, strings, numbers and comments', () => {
+    expect(tokenizeLine('x = int(input("a"))  # ok').map((t) => t.kind)).toEqual([
+      'text',
+      'operator',
+      'text',
+      'func',
+      'text',
+      'func',
+      'text',
+      'string',
+      'text',
+      'comment',
+    ]);
+    expect(tokenizeLine('if x and 5:').map((t) => t.kind)).toContain('number');
   });
 
-  it('renders an empty slot for the [ ? ] mark', () => {
-    const { container } = render(<CodeBlock code="if light [ ? ] 50:" slot={{ value: null }} />);
+  it('renders an empty slot for the ___ mark', () => {
+    const { container } = render(<CodeBlock code={CODE} slot={{ value: null }} />);
     expect(container.querySelector('[data-slot="empty"]')).toBeInTheDocument();
-    expect(container.textContent).not.toContain('[ ? ]');
+  });
+
+  it('puts the chosen value into the slot', () => {
+    const { container } = render(<CodeBlock code={CODE} slot={{ value: 'name' }} />);
+    expect(container.querySelector('[data-slot="filled"]')?.textContent).toBe('name');
   });
 });

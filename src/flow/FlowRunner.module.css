@@ -1,0 +1,13 @@
+.localNote {
+  position: fixed;
+  right: var(--s-3);
+  bottom: var(--s-3);
+  z-index: 10;
+  margin: 0;
+  padding: var(--s-2) var(--s-3);
+  background: var(--glass-dark);
+  border: 1px solid var(--glass-dark-border);
+  border-radius: var(--radius-control);
+  color: var(--on-dark);
+  font-size: var(--t-small);
+}

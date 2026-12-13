@@ -1,0 +1,47 @@
+.panel {
+  position: fixed;
+  left: var(--s-3);
+  bottom: var(--s-3);
+  z-index: 10;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2) var(--s-3);
+  max-width: calc(100vw - 24px);
+  padding: var(--s-2) var(--s-3);
+  background: var(--glass-dark);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-dark-border);
+  border-radius: var(--radius-control);
+  color: var(--on-dark);
+  font-size: var(--t-small);
+}
+
+.cell {
+  font-family: var(--f-mono);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+}
+
+.row select {
+  padding: var(--s-1) var(--s-2);
+  border-radius: 8px;
+}
+
+.reset {
+  padding: var(--s-1) var(--s-3);
+  border: 1px solid var(--glass-dark-border);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--on-dark);
+  cursor: pointer;
+}
+
+.panel :focus-visible {
+  outline-color: var(--neon-cyan);
+}

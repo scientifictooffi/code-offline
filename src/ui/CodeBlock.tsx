@@ -2,9 +2,8 @@ import { tokenizeLine } from './tokenize';
 import styles from './CodeBlock.module.css';
 
 export interface CodeSlot {
-  /** Что стоит на месте «[ ? ]»; null — слот пуст. */
+  /** Что стоит на месте «___»; null — пропуск пуст. */
   value: string | null;
-  status?: 'ok';
 }
 
 interface Props {
@@ -13,6 +12,7 @@ interface Props {
   label?: string;
 }
 
+/** Код Python на тёмном стекле: номера строк, подсветка, пропуск «___». Без оформления скринлайфа. */
 export function CodeBlock({ code, slot, label = 'Код Python' }: Props) {
   const lines = code.split('\n');
   return (
@@ -25,20 +25,19 @@ export function CodeBlock({ code, slot, label = 'Код Python' }: Props) {
             </span>
             <span className={styles.source}>
               {tokenizeLine(line).map((token, j) => {
+                if (token.kind === 'text') return token.text;
                 if (token.kind === 'slot' && slot) {
                   return slot.value === null ? (
-                    <span key={j} className={styles.slotEmpty} data-slot="empty" role="img" aria-label="пустое место для оператора">
-                      {'  '}
+                    <span key={j} className={styles.slotEmpty} data-slot="empty" role="img" aria-label="пропуск в коде">
+                      {'___'}
                     </span>
                   ) : (
-                    <span key={j} className={styles.slotFilled} data-slot={slot.status ?? 'filled'}>
+                    <span key={j} className={styles.slotFilled} data-slot="filled">
                       {slot.value}
                     </span>
                   );
                 }
-                return token.kind === 'text' ? (
-                  token.text
-                ) : (
+                return (
                   <span key={j} className={styles[token.kind === 'number' ? 'numtok' : token.kind]}>
                     {token.text}
                   </span>
