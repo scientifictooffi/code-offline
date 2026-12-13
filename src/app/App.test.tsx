@@ -1,9 +1,8 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { INIT } from '@/test/helpers';
-import { STEPS } from '@/flow/steps';
 import App from './App';
 import { isDataKeyValid } from './DataPage';
 
@@ -30,16 +29,13 @@ async function fillIntake(user: ReturnType<typeof userEvent.setup>, nick = 'Ан
 }
 
 describe('dev route /dev/1/AB', () => {
-  it('walks consent to done through the placeholders (local mode)', async () => {
+  it('walks consent and intake to the pretest, then jumps to done (local mode)', async () => {
     const user = userEvent.setup();
     renderAt('/dev/1/AB');
     await user.click(await screen.findByRole('button', { name: 'Согласен(на), начать' }));
     await fillIntake(user);
-    for (const step of STEPS.slice(2, -1)) {
-      expect(await screen.findByRole('heading', { name: `Шаг «${step}»` })).toBeInTheDocument();
-      expect(screen.getByText(/Заглушка/)).toBeInTheDocument();
-      await user.click(screen.getByRole('button', { name: 'Далее' }));
-    }
+    expect(await screen.findByText('1 из 10')).toBeInTheDocument();
+    await user.selectOptions(screen.getByLabelText('Шаг'), 'done');
     expect(await screen.findByRole('heading', { name: 'Спасибо!' })).toBeInTheDocument();
     expect(screen.getByText(/Локальный режим: данные не отправлены/)).toBeInTheDocument();
 
@@ -56,7 +52,7 @@ describe('dev route /dev/1/AB', () => {
     renderAt('/dev/2/BA');
     await screen.findByRole('button', { name: 'Согласен(на), начать' });
     await user.selectOptions(screen.getByLabelText('Шаг'), 'posttest');
-    expect(await screen.findByRole('heading', { name: 'Шаг «posttest»' })).toBeInTheDocument();
+    expect(await screen.findByText('1 из 10')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Сбросить тестовую сессию' }));
     expect(await screen.findByRole('button', { name: 'Согласен(на), начать' })).toBeInTheDocument();
     expect(JSON.parse(localStorage.getItem('bot-dev:session')!).step).toBe('consent');
@@ -94,7 +90,7 @@ describe('intake', () => {
     await user.click(screen.getAllByLabelText('Да')[1]);
     await user.click(screen.getAllByLabelText('Да')[2]);
     await user.click(screen.getByRole('button', { name: 'Далее' }));
-    expect(await screen.findByRole('heading', { name: 'Шаг «pretest»' })).toBeInTheDocument();
+    expect(await screen.findByText('1 из 10')).toBeInTheDocument();
     expect(JSON.parse(localStorage.getItem('bot-dev:session')!)).toMatchObject({ nickname: 'Данияр', intake_seen: 'yes' });
   });
 });
@@ -121,7 +117,15 @@ describe('main route with a server', () => {
     expect(String(fetchMock.mock.calls[0][0])).toContain('action=assign');
 
     await fillIntake(user);
-    for (let i = 0; i < 8; i++) await user.click(await screen.findByRole('button', { name: 'Далее' }));
+    expect(await screen.findByText('1 из 10')).toBeInTheDocument();
+    // Перематываем сохранённую сессию на последний шаг и проходим его по-настоящему.
+    unmount();
+    localStorage.setItem('bot:session', JSON.stringify({ ...JSON.parse(localStorage.getItem('bot:session')!), step: 'final' }));
+    renderAt('/');
+    await user.click(await screen.findByLabelText('Второй'));
+    await user.click(screen.getAllByLabelText(/^5/)[0]);
+    await user.click(screen.getByLabelText('Да'));
+    await user.click(screen.getByRole('button', { name: 'Завершить' }));
     expect(await screen.findByRole('heading', { name: 'Отправляем ответы…' })).toBeInTheDocument();
     expect(screen.queryByText('Спасибо!')).not.toBeInTheDocument();
 
@@ -131,7 +135,7 @@ describe('main route with a server', () => {
     expect(bodies.at(-1)!.session).toMatchObject({ finished: true, step: 'done', cell: '2BA', nickname: 'Аня' });
     expect(screen.queryByText(/Локальный режим/)).not.toBeInTheDocument();
 
-    unmount();
+    cleanup();
     renderAt('/');
     expect(await screen.findByRole('heading', { name: 'Вы уже прошли урок' })).toBeInTheDocument();
     expect(JSON.parse(localStorage.getItem('bot:session')!).cell).toBe('2BA');
@@ -148,7 +152,7 @@ describe('main route with a server', () => {
   it('resumes on the saved step with the saved cell', async () => {
     localStorage.setItem('bot:session', JSON.stringify({ ...INIT, cell: '2AB', group: 2, formOrder: 'AB', createdAt: '2026-12-13T10:00:00.000Z', step: 'survey1', finished: false, nickname: 'x' }));
     renderAt('/');
-    expect(await screen.findByRole('heading', { name: 'Шаг «survey1»' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Несколько вопросов об эпизоде' })).toBeInTheDocument();
     await waitFor(() => expect(JSON.parse(localStorage.getItem('bot:session')!).cell).toBe('2AB'));
   });
 

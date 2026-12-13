@@ -1,9 +1,10 @@
+import type { ReactNode } from 'react';
 import { useId } from 'react';
 import styles from './form.module.css';
 
 export interface RadioOption<T extends string> {
   value: T;
-  label: string;
+  label: ReactNode;
 }
 
 interface Props<T extends string> {
