@@ -9,6 +9,7 @@ import type {
   EpisodeProgress,
   Flags,
   NodeResult,
+  ReactionRule,
   Speaker,
   Tab,
   TermLine,
@@ -129,7 +130,14 @@ function focusFor(list: Expanded[], pos: number): Tab {
 }
 
 /** Рабочий стол на момент pos: пересчитывается с начала, поэтому после перезагрузки всё на месте. */
-export function buildView(list: Expanded[], pos: number, picks: Picks, hints: string[], botName: string): View {
+export function buildView(
+  list: Expanded[],
+  pos: number,
+  picks: Picks,
+  hints: string[],
+  botName: string,
+  reactions?: ReactionRule,
+): View {
   const chat: ChatItem[] = [];
   const notes: string[] = [];
   let code = null as View['code'];
@@ -175,6 +183,11 @@ export function buildView(list: Expanded[], pos: number, picks: Picks, hints: st
         if (beat.kind === 'choice' && beat.hint && hints.includes(beat.node)) {
           chat.push({ kind: 'msg', from: 'daniyar' satisfies Speaker, text: beat.hint, time: clock });
         }
+        if (reactions && option) {
+          for (const text of reactions(beat.node, nodeResults(list.slice(0, i + 1), picks, hints))) {
+            chat.push({ kind: 'reaction', text, time: clock });
+          }
+        }
         break;
       }
     }
@@ -205,6 +218,19 @@ export function nodeResults(list: Expanded[], picks: Picks, hints: string[]): Pa
   return nodes;
 }
 
+/** Узлы, закрытые к позиции pos: верный выбор или шаг истории с пометкой closes. */
+export function closedNodes(list: Expanded[], pos: number, picks: Picks): NodeN[] {
+  const out: NodeN[] = [];
+  for (let i = 0; i <= pos && i < list.length; i++) {
+    const { beat } = list[i];
+    if (beat.closes && !out.includes(beat.closes)) out.push(beat.closes);
+    if (beat.kind === 'choice' && beat.options.find((o) => o.id === picks[beat.node])?.correct === true) {
+      if (!out.includes(beat.node as NodeN)) out.push(beat.node as NodeN);
+    }
+  }
+  return out;
+}
+
 export interface ProgressInput {
   episode: EpisodeNo;
   gameLayer: boolean;
@@ -215,6 +241,7 @@ export interface ProgressInput {
   hints: string[];
   list: Expanded[];
   pos: number;
+  sceneOpen?: boolean;
 }
 
 export function buildProgress(i: ProgressInput): EpisodeProgress {
@@ -230,6 +257,8 @@ export function buildProgress(i: ProgressInput): EpisodeProgress {
     correctCount: Object.values(nodes).filter((n) => n?.correct).length,
     hintsUsed: i.hints.length,
     atEnd: isEnd(i.list, i.pos, i.picks),
+    closed: closedNodes(i.list, i.pos, i.picks),
+    sceneOpen: i.sceneOpen === true,
   };
 }
 

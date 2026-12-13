@@ -19,7 +19,7 @@ export function PosttestReview({ session }: { session: Session }) {
       <h2>
         Ваш результат: {total} из {items.length}
       </h2>
-      <ol style={{ display: 'grid', gap: 16, paddingLeft: 20 }}>
+      <ol style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 16, paddingLeft: 20 }}>
         {items.map((item, i) => {
           const a = byItem.get(item.id);
           const ok = a?.option === item.correct;

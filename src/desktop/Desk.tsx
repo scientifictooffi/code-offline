@@ -17,18 +17,21 @@ interface Props {
   action: ReactNode;
 }
 
-const TABS: { id: Tab; label: string }[] = [
+type DeskTab = Tab | 'tasks';
+
+const TABS: { id: DeskTab; label: string }[] = [
   { id: 'chat', label: 'Чат' },
   { id: 'code', label: 'Код' },
   { id: 'notes', label: 'Заметки' },
 ];
+const TASKS_TAB: { id: DeskTab; label: string } = { id: 'tasks', label: 'Задачи' };
 
 /**
  * Рабочий стол Аружан. Точки расширения игрового слоя: ext.MenuExtra (строка меню, таймер),
  * ext.Widgets (правая колонка, под заметками), ext.hideDayTasks.
  */
 export function Desk({ view, focusKey, progress, ext, videoPct, videoDone, onOpenVideo, action }: Props) {
-  const [tab, setTab] = useState<Tab>(view.focus);
+  const [tab, setTab] = useState<DeskTab>(view.focus);
   const [seenKey, setSeenKey] = useState(focusKey);
   if (seenKey !== focusKey) {
     setSeenKey(focusKey);
@@ -56,7 +59,7 @@ export function Desk({ view, focusKey, progress, ext, videoPct, videoDone, onOpe
       </header>
 
       <div className={styles.tabs} role="tablist" aria-label="Окна">
-        {TABS.map((t) => (
+        {(Widgets ? [...TABS, TASKS_TAB] : TABS).map((t) => (
           <button
             key={t.id}
             type="button"
@@ -76,10 +79,12 @@ export function Desk({ view, focusKey, progress, ext, videoPct, videoDone, onOpe
         {action}
         <TerminalWindow lines={view.terminal} />
         <div className={styles.side} data-pane="notes">
-          {view.doc ? <DocWindow id={view.doc} /> : null}
-          <NotesWindow notes={view.notes} botName={progress.botName} showTasks={!ext.hideDayTasks} />
+          <div className={styles.sidePart} data-part="notes">
+            {view.doc ? <DocWindow id={view.doc} /> : null}
+            <NotesWindow notes={view.notes} botName={progress.botName} showTasks={!ext.hideDayTasks} />
+          </div>
           {Widgets ? (
-            <div data-slot="widgets">
+            <div className={styles.sidePart} data-part="widgets" data-slot="widgets">
               <Widgets progress={progress} />
             </div>
           ) : null}

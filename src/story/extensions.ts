@@ -1,7 +1,7 @@
 import { createContext, useContext, type ComponentType } from 'react';
 import type { LogEvent } from '@/data/events';
 import type { Session, SessionPatch } from '@/session/types';
-import type { EpisodeProgress } from './types';
+import type { EpisodeProgress, ReactionRule } from './types';
 
 export const DEFAULT_BOT_NAME = 'Сәт Bot';
 
@@ -11,6 +11,13 @@ export interface BeforeCompleteProps {
   log: LogEvent;
   /** Закрыть сцену и завершить эпизод; extra дописывается в complete (например, secret_task: true). */
   proceed: (extra?: SessionPatch & { secret_task?: boolean }) => void;
+}
+
+/** Что получает сцена-вопрос (имя бота): сессия, журнал и «закрыть и идти дальше». */
+export interface GateProps {
+  session: Session;
+  log: LogEvent;
+  proceed: () => void;
 }
 
 /**
@@ -26,6 +33,19 @@ export interface StoryExtensions {
   MenuExtra?: ComponentType<{ progress: EpisodeProgress }>;
   /** Заменяет обычный список задач дня в окне «Заметки» (без отметок). */
   hideDayTasks?: boolean;
+  /** Значки-реакции в чате сразу после выбора в узле (игровой слой). Реплики не меняются. */
+  reactions?: ReactionRule;
+  /** Дополнение к complete эпизода (столбцы игрового слоя); мерджится до extra из beforeComplete. */
+  completePatch?: (progress: EpisodeProgress, session: Session) => SessionPatch;
+  /**
+   * Вопрос к участнику до начала действия (имя бота). start — до первой реплики эпизода,
+   * beforeLearning — при переходе к первому учебному узлу. Пока shouldShow истинно, горячие клавиши истории выключены.
+   */
+  gate?: {
+    position: 'start' | 'beforeLearning';
+    shouldShow: (session: Session) => boolean;
+    Scene: ComponentType<GateProps>;
+  };
   /** Сцена после последней сцены эпизода и до complete (секретная задача). */
   beforeComplete?: {
     shouldShow: (progress: EpisodeProgress) => boolean;

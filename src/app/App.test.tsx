@@ -41,6 +41,7 @@ describe('dev route /dev/1/AB', () => {
     await user.click(await screen.findByRole('button', { name: 'Согласен(на), начать' }));
     await fillIntake(user);
     expect(await screen.findByText('1 из 10')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Открыть панель отладки' }));
     await user.selectOptions(screen.getByLabelText('Шаг'), 'done');
     expect(await screen.findByRole('heading', { name: 'Спасибо!' })).toBeInTheDocument();
     expect(screen.getByText(/Локальный режим: данные не отправлены/)).toBeInTheDocument();
@@ -57,6 +58,7 @@ describe('dev route /dev/1/AB', () => {
     const user = userEvent.setup();
     renderAt('/dev/2/BA');
     await screen.findByRole('button', { name: 'Согласен(на), начать' });
+    await user.click(screen.getByRole('button', { name: 'Открыть панель отладки' }));
     await user.selectOptions(screen.getByLabelText('Шаг'), 'posttest');
     expect(await screen.findByText('1 из 10')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Сбросить тестовую сессию' }));
