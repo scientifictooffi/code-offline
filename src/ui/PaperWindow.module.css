@@ -1,0 +1,67 @@
+.screen {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100dvh;
+  padding: var(--s-6) var(--s-4);
+}
+
+.window {
+  width: 100%;
+  max-width: 720px;
+  min-width: 0;
+  padding: var(--s-8);
+  background: var(--glass-light);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-light-border);
+  border-radius: var(--radius-window);
+  box-shadow: var(--shadow-window);
+  color: var(--ink);
+  animation: appear var(--dur) var(--ease);
+}
+
+.title {
+  margin: 0 0 var(--s-5);
+  font-family: var(--f-display);
+  font-size: var(--t-heading);
+  font-weight: 600;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-4);
+  min-width: 0;
+}
+
+.body p {
+  margin: 0;
+  font-size: var(--t-lead);
+}
+
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+  margin-top: var(--s-6);
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@media (max-width: 480px) {
+  .window {
+    padding: var(--s-5);
+  }
+}

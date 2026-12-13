@@ -1,65 +1,99 @@
 /*
- * Визуальный язык: бортовая документация и приборная панель ORBIT-7.
- * Плоские поверхности, волосяные линии, прямые углы. Никаких градиентов, теней, свечения, стекла, эмодзи.
- * Цвет несёт смысл и больше ни для чего не используется:
- *   teal   — система в норме, верный ответ
- *   amber  — сбой, ошибка, внимание
- *   violet — только ATLAS (его реплики и метка)
+ * «Макбук будущего»: яркий фон с неподвижными размытыми пятнами и окна из матового стекла.
+ * Текст лежит только на стекле, никогда прямо на фоне с пятнами.
  */
 
 :root {
-  /* поверхности */
-  --c-bg: #0c0e0f;
-  --c-panel: #131617;
-  --c-panel-raised: #1a1e1f;
-  --c-rule: #2b3133;
-  --c-rule-strong: #454d50;
+  /* фон */
+  --bg-base: #2a1b6e;
+  --glow-magenta: #ff3dd5;
+  --glow-cyan: #00d9ff;
+  --glow-violet: #7b2ff7;
+  --glow-orange: #ff9a3d;
+
+  /* стекло */
+  --glass-light: rgba(255, 255, 255, 0.78);
+  --glass-dark: rgba(18, 14, 44, 0.82);
+  --glass-light-border: rgba(255, 255, 255, 0.7);
+  --glass-dark-border: rgba(255, 255, 255, 0.18);
+  --glass-blur: blur(28px);
 
   /* текст */
-  --c-text: #e7e3d9;
-  --c-text-dim: #9a9d98;
-  --c-text-faint: #666b69;
+  --ink: #15122e;
+  --ink-muted: #6b6585; /* подписи и имена в чате; на стекле даёт ~4:1, мелкий текст форм берёт --ink-soft */
+  --ink-soft: #4a4463; /* вторичный мелкий текст на светлом стекле, контраст не ниже 4.5:1 */
+  --on-dark: #f4f1ff;
 
-  /* смысловые цвета */
-  --c-teal: #46b5a6;
-  --c-teal-dim: #1d4a45;
-  --c-amber: #e58a2e;
-  --c-amber-dim: #5a3814;
-  --c-violet: #a08bd9;
+  /* акценты */
+  --accent: #7b2ff7;
+  --accent-ink: #5a1fc2; /* акцент для мелкого текста и фокуса на светлом */
+  --neon-cyan: #00e5ff;
+  --neon-magenta: #ff3dd5;
+  --neon-lime: #b6ff3b;
+  --error: #ff5f6d;
+  --error-ink: #b3202f; /* ошибка на светлом стекле */
+  --traffic-red: #ff5f57;
+  --traffic-yellow: #febc2e;
+  --traffic-green: #28c840;
+
+  /* подсветка кода на тёмном стекле */
+  --code-fn: #5ce1ff;
+  --code-op: #ff7ae5;
+  --code-str: #b6ff3b;
+  --code-num: #6e679a;
+  --code-input: #ffc94d;
 
   /* шрифты */
-  --f-sans: 'IBM Plex Sans', system-ui, sans-serif;
-  --f-mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  --f-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --f-display: 'Unbounded', 'Inter', system-ui, sans-serif;
+  --f-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
 
-  /* кегли: шаг небольшой, заголовки не кричат */
-  --t-label: 0.6875rem; /* 11px — служебные подписи моноширинным, прописными */
-  --t-small: 0.8125rem; /* 13px */
-  --t-body: 1rem; /* 16px */
-  --t-lead: 1.1875rem; /* 19px — реплики персонажей */
-  --t-title: 1.5rem; /* 24px */
-  --t-display: clamp(2.25rem, 6vw, 4rem); /* название фильма */
+  /* кегли */
+  --t-small: 0.875rem; /* 14px */
+  --t-body: 0.9375rem; /* 15px */
+  --t-lead: 1.0625rem; /* 17px */
+  --t-heading: 1.375rem; /* 22px */
 
-  --lh-tight: 1.2;
   --lh-body: 1.5;
-  --ls-label: 0.08em;
 
   /* сетка 4px */
   --s-1: 0.25rem;
   --s-2: 0.5rem;
   --s-3: 0.75rem;
   --s-4: 1rem;
+  --s-5: 1.25rem;
   --s-6: 1.5rem;
   --s-8: 2rem;
   --s-12: 3rem;
-  --s-16: 4rem;
 
-  --radius: 2px;
-  --rule: 1px solid var(--c-rule);
-  --measure: 62ch;
+  /* формы */
+  --radius-window: 18px;
+  --radius-card: 16px;
+  --radius-control: 14px;
+  --shadow-window: 0 24px 60px rgba(20, 0, 60, 0.35);
+  --shadow-card: 0 8px 22px rgba(90, 40, 190, 0.18);
+  --glow-focus: 0 0 14px rgba(0, 229, 255, 0.55);
 
   --ease: cubic-bezier(0.2, 0, 0, 1);
-  --dur-fast: 120ms;
-  --dur: 240ms;
+  --dur-fast: 150ms;
+  --dur: 240ms; /* не больше 300 мс, только transform и opacity */
+}
+
+/* запасной вариант: без размытия фона стекло непрозрачное */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root {
+    --glass-light: #f4f1ff;
+    --glass-dark: #1a1540;
+    --glass-blur: none;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --glass-light: #f4f1ff;
+    --glass-dark: #1a1540;
+    --glass-blur: none;
+  }
 }
 
 *,
@@ -76,21 +110,25 @@ html {
 body {
   margin: 0;
   min-height: 100dvh;
-  background: var(--c-bg);
-  color: var(--c-text);
+  background: var(--bg-base);
+  color: var(--ink);
   font-family: var(--f-sans);
   font-size: var(--t-body);
   line-height: var(--lh-body);
   -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
 }
 
-button {
+button,
+input,
+textarea,
+select {
   font: inherit;
   color: inherit;
 }
 
 :focus-visible {
-  outline: 2px solid var(--c-text);
+  outline: 3px solid var(--accent-ink);
   outline-offset: 2px;
 }
 
@@ -98,7 +136,7 @@ button {
   *,
   *::before,
   *::after {
-    animation-duration: 0.01ms !important;
-    transition-duration: 0.01ms !important;
+    animation: none !important;
+    transition: none !important;
   }
 }

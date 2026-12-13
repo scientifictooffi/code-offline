@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import styles from './DialogueLine.module.css';
+import styles from './inline.module.css';
 
 /** Превращает `фрагменты в обратных кавычках` в элементы <code>. */
 export function renderInline(text: string): ReactNode[] {

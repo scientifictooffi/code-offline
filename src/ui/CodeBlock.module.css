@@ -1,13 +1,14 @@
 .block {
   margin: 0;
   padding: var(--s-4) var(--s-4) var(--s-4) 0;
-  background: var(--c-panel);
-  border: var(--rule);
-  border-radius: var(--radius);
+  background: var(--glass-dark);
+  border: 1px solid var(--glass-dark-border);
+  border-radius: var(--radius-card);
   font-family: var(--f-mono);
-  font-size: var(--t-small);
+  font-size: 1rem;
+  font-weight: 500;
   line-height: 1.7;
-  color: var(--c-text-dim);
+  color: var(--on-dark);
   overflow-x: auto;
   tab-size: 4;
 }
@@ -27,7 +28,7 @@
 .number {
   padding-right: var(--s-4);
   text-align: right;
-  color: var(--c-text-faint);
+  color: #9a93c8; /* ярче #6e679a из ТЗ: на тёмном стекле номера строк иначе ниже 4.5:1 */
   user-select: none;
 }
 
@@ -35,52 +36,41 @@
   white-space: pre;
 }
 
-.keyword {
-  color: var(--c-text);
-  font-weight: 500;
+.func {
+  color: var(--code-fn);
 }
 
-.string,
+.operator {
+  color: var(--code-op);
+}
+
+.string {
+  color: var(--code-str);
+}
+
+
 .numtok {
-  color: var(--c-text);
+  color: var(--on-dark);
 }
 
 .comment {
+  color: #9a93c8;
   font-style: italic;
 }
 
-.slot {
-  color: var(--c-text);
-}
-
-.slotEmpty {
+.slotEmpty,
+.slotFilled {
   display: inline-block;
-  min-width: 2.5ch;
+  min-width: 3ch;
   margin: 0 0.25ch;
-  border: 1px dashed var(--c-rule-strong);
-  border-radius: var(--radius);
-  vertical-align: baseline;
+  padding: 0 0.5ch;
+  border: 1px solid var(--neon-cyan);
+  border-radius: 8px;
+  color: var(--neon-cyan);
+  text-align: center;
+  box-shadow: 0 0 10px rgba(0, 229, 255, 0.45);
 }
 
 .slotFilled {
-  display: inline-block;
-  min-width: 2.5ch;
-  margin: 0 0.25ch;
-  padding: 0 0.5ch;
-  text-align: center;
-  border: 1px solid var(--c-rule-strong);
-  border-radius: var(--radius);
-  color: var(--c-text);
-  animation: fill var(--dur-fast) var(--ease);
-}
-
-.slotFilled[data-slot='ok'] {
-  border-color: var(--c-teal);
-  color: var(--c-teal);
-}
-
-@keyframes fill {
-  from {
-    opacity: 0;
-  }
+  color: var(--code-str);
 }

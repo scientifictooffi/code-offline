@@ -1,0 +1,56 @@
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  background: var(--bg-base);
+  pointer-events: none;
+}
+
+.blob {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(90px);
+  opacity: 0.8;
+}
+
+.magenta {
+  left: -10vmax;
+  bottom: -12vmax;
+  width: 52vmax;
+  height: 52vmax;
+  background: var(--glow-magenta);
+}
+
+.cyan {
+  right: -12vmax;
+  top: -14vmax;
+  width: 50vmax;
+  height: 50vmax;
+  background: var(--glow-cyan);
+}
+
+.violet {
+  left: 30vw;
+  top: 18vh;
+  width: 36vmax;
+  height: 36vmax;
+  background: var(--glow-violet);
+  opacity: 0.75;
+}
+
+.orange {
+  right: -8vmax;
+  bottom: -14vmax;
+  width: 34vmax;
+  height: 34vmax;
+  background: var(--glow-orange);
+  opacity: 0.7;
+}
+
+@media (max-width: 767px) {
+  .violet,
+  .orange {
+    display: none;
+  }
+}

@@ -1,0 +1,179 @@
+.fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.legend {
+  display: block;
+  padding: 0;
+  margin: 0 0 var(--s-2);
+  font-size: var(--t-lead);
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  min-width: 0;
+}
+
+.field .legend {
+  margin: 0;
+}
+
+.hint {
+  margin: 0;
+  font-size: var(--t-small);
+  color: var(--ink-soft);
+}
+
+.error {
+  margin: 0;
+  font-size: var(--t-small);
+  font-weight: 600;
+  color: var(--error-ink);
+}
+
+.counter {
+  margin: 0;
+  text-align: right;
+  font-size: var(--t-small);
+  color: var(--ink-soft);
+}
+
+.input {
+  width: 100%;
+  min-height: 48px;
+  padding: var(--s-3) var(--s-4);
+  border: 2px solid rgba(21, 18, 46, 0.25);
+  border-radius: var(--radius-control);
+  background: #fff;
+  font-size: var(--t-lead);
+  color: var(--ink);
+}
+
+.input:focus-visible {
+  border-color: var(--neon-cyan);
+  box-shadow: var(--glow-focus);
+}
+
+.input[aria-invalid='true'] {
+  border-color: var(--error-ink);
+}
+
+.textarea {
+  resize: vertical;
+  line-height: var(--lh-body);
+}
+
+/* варианты ответа: белые карточки, при наведении и фокусе рамка neon-cyan */
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-3);
+}
+
+.choice,
+.scalePoint {
+  position: relative;
+  display: block;
+  min-width: 0;
+}
+
+.choice {
+  flex: 1 1 7rem;
+}
+
+.radio {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.choiceFace {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: var(--s-2) var(--s-4);
+  border: 2px solid transparent;
+  border-radius: var(--radius-card);
+  background: #fff;
+  box-shadow: var(--shadow-card);
+  font-weight: 600;
+  font-size: var(--t-lead);
+  color: var(--ink);
+  text-align: center;
+  transition: transform var(--dur-fast) var(--ease);
+}
+
+.radio:hover + .choiceFace,
+.radio:focus-visible + .choiceFace {
+  border-color: var(--neon-cyan);
+  box-shadow:
+    var(--shadow-card),
+    var(--glow-focus);
+}
+
+.radio:focus-visible + .choiceFace {
+  outline: 3px solid var(--accent-ink);
+  outline-offset: 2px;
+}
+
+.radio:checked + .choiceFace {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+.scale {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--s-2);
+}
+
+.scaleEnds {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--s-4);
+  margin-top: var(--s-2);
+  font-size: var(--t-small);
+  color: var(--ink-soft);
+}
+
+.progress {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+}
+
+.progressText {
+  font-family: var(--f-display);
+  font-size: var(--t-body);
+  font-weight: 600;
+  color: var(--accent-ink);
+}
+
+.progressTrack {
+  display: block;
+  height: 6px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: rgba(21, 18, 46, 0.12);
+}
+
+.progressFill {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  transform-origin: left;
+  transition: transform var(--dur) var(--ease);
+}

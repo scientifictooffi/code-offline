@@ -1,4 +1,4 @@
-export type TokenKind = 'keyword' | 'string' | 'number' | 'comment' | 'slot' | 'text';
+export type TokenKind = 'func' | 'operator' | 'string' | 'number' | 'comment' | 'slot' | 'text';
 
 export interface Token {
   kind: TokenKind;
@@ -6,11 +6,11 @@ export interface Token {
 }
 
 const PATTERN =
-  /(#.*$)|("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')|(\[ \? \])|(\b\d+(?:\.\d+)?\b)|(\b(?:if|else|print|True|False)\b)/g;
+  /(#.*$)|("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')|(___)|(\b\d+(?:\.\d+)?\b)|(\b(?:print|input|int|str|float)\b)|(\b(?:if|elif|else|and|or|not|True|False)\b|[+\-*/%=<>!]+)/g;
 
-const KINDS: TokenKind[] = ['comment', 'string', 'slot', 'number', 'keyword'];
+const KINDS: TokenKind[] = ['comment', 'string', 'slot', 'number', 'func', 'operator'];
 
-/** Минимальный разбор одной строки Python: ключевые слова, строки, числа, комментарии и метка «[ ? ]». */
+/** Минимальный разбор одной строки Python: функции, операторы, строки, числа, комментарии и пропуск «___». */
 export function tokenizeLine(line: string): Token[] {
   const tokens: Token[] = [];
   let last = 0;
