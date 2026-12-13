@@ -18,7 +18,8 @@ export function useSceneKeys({ onTogglePause, onNext }: Handlers) {
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
       if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
-      if (e.key === 'ArrowRight' && ref.current.onNext) {
+      const typing = e.target instanceof HTMLElement && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName);
+      if (e.key === 'ArrowRight' && ref.current.onNext && !typing) {
         e.preventDefault();
         ref.current.onNext();
       } else if (e.key === 'Enter' && ref.current.onNext && !isInteractive(e.target)) {

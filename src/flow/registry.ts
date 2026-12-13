@@ -2,7 +2,7 @@ import type { Step } from '@/session/types';
 import { ConsentStep } from './screens/ConsentStep';
 import { DoneStep } from './screens/DoneStep';
 import { IntakeStep } from './screens/IntakeStep';
-import { Episode1Step, Episode2Step } from '@/story';
+import { GameEpisode1Step, GameEpisode2Step } from '@/game';
 import { FinalStep } from '@/surveys/FinalStep';
 import { RetellStep } from '@/surveys/RetellStep';
 import { Survey1Step, Survey2Step } from '@/surveys/EpisodeSurvey';
@@ -14,9 +14,9 @@ export const stepRegistry: Record<Step, StepComponent> = {
   consent: ConsentStep,
   intake: IntakeStep,
   pretest: PretestStep,
-  episode1: Episode1Step,
+  episode1: GameEpisode1Step,
   survey1: Survey1Step,
-  episode2: Episode2Step,
+  episode2: GameEpisode2Step,
   retell: RetellStep,
   survey2: Survey2Step,
   posttest: PosttestStep,

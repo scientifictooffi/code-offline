@@ -51,6 +51,8 @@ export function EpisodeStep({ episode, session, complete, log }: Props) {
   const stateRef = useRef(state);
   const [openVideo, setOpenVideo] = useState<VideoNo | null>(null);
   const [scene, setScene] = useState(false);
+  const gate = ext.gate;
+  const [gateOpen, setGateOpen] = useState(() => gate?.position === 'start' && gate.shouldShow(session));
   const finishing = useRef(false);
 
   const commit = useCallback(
@@ -64,8 +66,8 @@ export function EpisodeStep({ episode, session, complete, log }: Props) {
 
   const list = useMemo(() => expand(script, initial, state.picks), [script, initial, state.picks]);
   const view = useMemo(
-    () => buildView(list, state.pos, state.picks, state.hints, botName),
-    [list, state.pos, state.picks, state.hints, botName],
+    () => buildView(list, state.pos, state.picks, state.hints, botName, ext.reactions),
+    [list, state.pos, state.picks, state.hints, botName, ext.reactions],
   );
   const current = list[state.pos]?.beat ?? null;
   const choice = pendingChoice(list, state.pos, state.picks);
@@ -82,8 +84,9 @@ export function EpisodeStep({ episode, session, complete, log }: Props) {
         hints: state.hints,
         list,
         pos: state.pos,
+        sceneOpen: scene,
       }),
-    [episode, gameLayer, botName, script, initial, state.picks, state.hints, list, state.pos],
+    [episode, gameLayer, botName, script, initial, state.picks, state.hints, list, state.pos, scene],
   );
 
   // первое сохранение: позиция «первая остановка» должна пережить перезагрузку
@@ -110,7 +113,6 @@ export function EpisodeStep({ episode, session, complete, log }: Props) {
       patch = { ...common, promise: flags.promise, name_bug: flags.name_bug, type_bug: flags.type_bug };
     } else {
       const ending = endingFor(flags);
-      log({ type: 'ending', data: { ending, secret_task: extra?.secret_task === true } });
       patch = {
         ...common,
         clue: flags.clue,
@@ -121,7 +123,13 @@ export function EpisodeStep({ episode, session, complete, log }: Props) {
         path: pathString(flags),
       };
     }
-    complete({ ...patch, ...extra });
+    // Поля игрового слоя пишет только игровой эпизод: иначе эпизод без слоя затёр бы значения первого.
+    const merged: SessionPatch = { ...patch, ...ext.completePatch?.(progress, session), ...extra };
+    if (episode === 2) {
+      const secret = merged.secret_task !== undefined ? merged.secret_task : session.secret_task;
+      log({ type: 'ending', data: { ending: endingFor(flags), secret_task: secret === true } });
+    }
+    complete(merged);
   };
 
   const requestFinish = () => {
@@ -165,7 +173,7 @@ export function EpisodeStep({ episode, session, complete, log }: Props) {
   };
 
   const videoBlocked = current?.kind === 'video' && !state.videoDone[String(current.n)];
-  const canNext = !choice && !videoBlocked && !scene && openVideo === null;
+  const canNext = !choice && !videoBlocked && !scene && !gateOpen && openVideo === null;
 
   const next = () => {
     const s = stateRef.current;
@@ -177,6 +185,13 @@ export function EpisodeStep({ episode, session, complete, log }: Props) {
       requestFinish();
       return;
     }
+    if (gate?.position === 'beforeLearning' && gate.shouldShow(session)) {
+      const target = nextPos(l, s.pos);
+      if (l.slice(s.pos + 1, target + 1).some((e) => e.beat.kind === 'choice')) {
+        setGateOpen(true);
+        return;
+      }
+    }
     commit({ ...s, pos: nextPos(l, s.pos), since: Date.now() });
   };
 
@@ -184,7 +199,7 @@ export function EpisodeStep({ episode, session, complete, log }: Props) {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || openVideo !== null || scene) return;
+      if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || openVideo !== null || scene || gateOpen) return;
       const i = Number(e.key) - 1;
       if (!choice || !Number.isInteger(i) || i < 0 || i >= choice.options.length) return;
       if (e.target instanceof HTMLElement && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
@@ -222,6 +237,7 @@ export function EpisodeStep({ episode, session, complete, log }: Props) {
 
   const openMeta = openVideo !== null ? view.chat.find((c) => c.kind === 'video' && c.n === openVideo) : null;
   const Scene = ext.beforeComplete?.Scene;
+  const GateScene = gate?.Scene;
 
   return (
     <>
@@ -253,6 +269,16 @@ export function EpisodeStep({ episode, session, complete, log }: Props) {
           onProgress={onVideoProgress}
           onEvent={onVideoEvent}
           onClose={() => setOpenVideo(null)}
+        />
+      ) : null}
+      {gateOpen && GateScene ? (
+        <GateScene
+          session={session}
+          log={log}
+          proceed={() => {
+            setGateOpen(false);
+            if (gate?.position === 'beforeLearning') next();
+          }}
         />
       ) : null}
       {scene && Scene ? <Scene progress={progress} log={log} proceed={(extra) => finish(extra)} /> : null}

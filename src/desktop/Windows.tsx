@@ -76,6 +76,13 @@ export function ChatWindow({ items, botName, videoPct, videoDone, onOpenVideo }:
                 </p>
               );
             }
+            if (item.kind === 'reaction') {
+              return (
+                <p key={i} className={styles.reaction} data-reaction>
+                  <span aria-hidden="true">👍</span> {item.text}
+                </p>
+              );
+            }
             if (item.kind === 'video') {
               const done = videoDone[String(item.n)];
               const pct = videoPct[String(item.n)] ?? 0;

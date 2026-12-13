@@ -9,5 +9,6 @@ export function Episode2Step(props: StepProps) {
   return <EpisodeStep episode={2} {...props} />;
 }
 
-export { StoryExtensionsProvider, DEFAULT_BOT_NAME, type StoryExtensions, type BeforeCompleteProps } from './extensions';
-export type { EpisodeProgress } from './types';
+export { StoryExtensionsProvider, DEFAULT_BOT_NAME, type StoryExtensions, type BeforeCompleteProps, type GateProps } from './extensions';
+export { EpisodeStep };
+export type { EpisodeProgress, EpisodeNo } from './types';

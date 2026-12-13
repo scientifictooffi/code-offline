@@ -43,6 +43,8 @@ interface Base {
   when?: (flags: Flags) => boolean;
   /** Подпись кнопки продвижения вместо «Далее». */
   button?: string;
+  /** После этого шага учебный узел считается закрытым (код исправлен); для трекера игрового слоя. */
+  closes?: NodeN;
 }
 
 export interface MsgBeat extends Base {
@@ -133,7 +135,9 @@ export type Tab = 'chat' | 'code' | 'notes';
 export type ChatItem =
   | { kind: 'msg'; from: Speaker; text: string; time: string }
   | { kind: 'narr'; text: string; time: string }
-  | { kind: 'video'; n: VideoNo; title: string; duration: string; time: string };
+  | { kind: 'video'; n: VideoNo; title: string; duration: string; time: string }
+  /** Реакция Данияра игрового слоя: значок в потоке чата, реплик не меняет. */
+  | { kind: 'reaction'; text: string; time: string };
 
 /** Всё, что видно на рабочем столе в данный момент. */
 export interface View {
@@ -168,4 +172,11 @@ export interface EpisodeProgress {
   hintsUsed: number;
   /** Последняя сцена эпизода показана. */
   atEnd: boolean;
+  /** Учебные узлы, закрытые к этому моменту: решены верно или исправлены историей. */
+  closed: NodeN[];
+  /** Сейчас показана сцена перед завершением эпизода (секретная задача). */
+  sceneOpen: boolean;
 }
+
+/** Правило реакций: какие значки добавить в чат сразу после выбора в узле. */
+export type ReactionRule = (node: NodeId, results: Partial<Record<NodeN, NodeResult>>) => string[];

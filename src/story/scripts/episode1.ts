@@ -110,7 +110,7 @@ export const EPISODE1: Beat[] = [
       { k: 'ok', text: 'Сәлем, Тимур!' },
     ],
   },
-  { kind: 'narr', text: 'Аружан исправляет код, и бот здоровается правильно.', when: (f) => f.name_bug },
+  { kind: 'narr', text: 'Аружан исправляет код, и бот здоровается правильно.', when: (f) => f.name_bug, closes: 'N1' },
 
   // Сцена 1.2 · 11:30 · N2 «Заказ»
   { kind: 'clock', time: '11:30' },
@@ -183,7 +183,7 @@ export const EPISODE1: Beat[] = [
       { k: 'ok', text: '3' },
     ],
   },
-  { kind: 'narr', text: 'Код исправлен, бот считает чек.', when: (f) => f.type_bug },
+  { kind: 'narr', text: 'Код исправлен, бот считает чек.', when: (f) => f.type_bug, closes: 'N2' },
 
   // Сцена 1.3 · 13:00 · конец эпизода
   { kind: 'clock', time: '13:00' },
