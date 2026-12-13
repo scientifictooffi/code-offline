@@ -6,6 +6,12 @@ import { INIT } from '@/test/helpers';
 import App from './App';
 import { isDataKeyValid } from './DataPage';
 
+// Эти тесты проверяют поток, а не историю: эпизоды подменены заглушкой (сама история — в src/story).
+vi.mock('@/story', async () => {
+  const { PlaceholderStep } = await import('@/flow/screens/PlaceholderStep');
+  return { Episode1Step: PlaceholderStep, Episode2Step: PlaceholderStep };
+});
+
 function renderAt(path: string) {
   return render(
     <MemoryRouter initialEntries={[path]}>

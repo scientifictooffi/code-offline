@@ -1,0 +1,46 @@
+import { createContext, useContext, type ComponentType } from 'react';
+import type { LogEvent } from '@/data/events';
+import type { Session, SessionPatch } from '@/session/types';
+import type { EpisodeProgress } from './types';
+
+export const DEFAULT_BOT_NAME = 'Сәт Bot';
+
+/** Что получает секретная сцена: ход эпизода и способ завершить эпизод. */
+export interface BeforeCompleteProps {
+  progress: EpisodeProgress;
+  log: LogEvent;
+  /** Закрыть сцену и завершить эпизод; extra дописывается в complete (например, secret_task: true). */
+  proceed: (extra?: SessionPatch & { secret_task?: boolean }) => void;
+}
+
+/**
+ * Точки расширения для игрового слоя. Историю переписывать не нужно: передайте объект через
+ * <StoryExtensionsProvider> (или подмените Episode1Step/Episode2Step в flow/registry.ts).
+ */
+export interface StoryExtensions {
+  /** Имя бота: единственный источник для всех реплик ({bot}) и интерфейса. По умолчанию «Сәт Bot». */
+  getBotName?: (session: Session) => string;
+  /** Виджеты в правой колонке рабочего стола (трекер задач, кольцо «сдано с первого раза»). */
+  Widgets?: ComponentType<{ progress: EpisodeProgress }>;
+  /** Содержимое строки меню слева от часов истории (таймер «до открытия»). */
+  MenuExtra?: ComponentType<{ progress: EpisodeProgress }>;
+  /** Заменяет обычный список задач дня в окне «Заметки» (без отметок). */
+  hideDayTasks?: boolean;
+  /** Сцена после последней сцены эпизода и до complete (секретная задача). */
+  beforeComplete?: {
+    shouldShow: (progress: EpisodeProgress) => boolean;
+    Scene: ComponentType<BeforeCompleteProps>;
+  };
+}
+
+const StoryExtensionsContext = createContext<StoryExtensions>({});
+
+export const StoryExtensionsProvider = StoryExtensionsContext.Provider;
+
+export function useStoryExtensions(): StoryExtensions {
+  return useContext(StoryExtensionsContext);
+}
+
+export function selectBotName(session: Session, ext: StoryExtensions): string {
+  return ext.getBotName?.(session) ?? DEFAULT_BOT_NAME;
+}
