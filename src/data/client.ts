@@ -99,7 +99,7 @@ export function createDataClient(deps: DataClientDeps): DataClient {
     const events = queue.pending().slice(0, MAX_EVENTS_PER_REQUEST);
     const sentVersion = version;
     const payload = body(events);
-    if (payload === null || url === null) return true;
+    if (payload === null || url === null) return false;
     try {
       const res = await fetchFn(url, {
         method: 'POST',
@@ -153,7 +153,7 @@ export function createDataClient(deps: DataClientDeps): DataClient {
     const current: Promise<boolean> = run().finally(() => {
       inflight = null;
       // События, залогированные в момент завершения цикла, не должны ждать следующего шага.
-      if (hasWork() && !failed) void flush();
+      if (getSession() && hasWork() && !failed) void flush();
     });
     inflight = current;
     return current;

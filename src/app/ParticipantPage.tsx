@@ -16,6 +16,17 @@ function readSource(params: URLSearchParams): Source {
   return params.get('src') === 'course' ? 'course' : 'open';
 }
 
+/** Один assign на одну вкладку: двойной монтаж StrictMode не запускает второй запрос. */
+let pendingAssign: { key: string; sessionId: string; promise: ReturnType<typeof assignCell> } | null = null;
+
+function assignOnce(src: Source) {
+  if (!pendingAssign || pendingAssign.key !== src) {
+    const sessionId = newSessionId();
+    pendingAssign = { key: src, sessionId, promise: assignCell({ config: readDataConfig(), sessionId, src }) };
+  }
+  return pendingAssign;
+}
+
 const isMobile = () => typeof window !== 'undefined' && window.innerWidth < MOBILE_MAX;
 
 /** Основной вход: `/?src=course|open`. Ячейку выдаёт сервер, при сбое — случайно на клиенте. */
@@ -23,7 +34,6 @@ export function MainPage() {
   const [params] = useSearchParams();
   const src = readSource(params);
   const [runtime] = useState<Runtime>(() => createRuntime({ ns: NS_MAIN }));
-  const [pendingId] = useState(newSessionId);
   const hasSession = useStore(runtime.store, (s) => s.session !== null);
 
   useEffect(() => runtime.attachLifecycle(), [runtime]);
@@ -31,10 +41,12 @@ export function MainPage() {
   useEffect(() => {
     if (hasSession) return;
     let cancelled = false;
-    void assignCell({ config: readDataConfig(), sessionId: pendingId, src }).then((a) => {
+    const pending = assignOnce(src);
+    void pending.promise.then((a) => {
       if (cancelled || runtime.store.getState().session) return;
+      pendingAssign = null;
       runtime.flow.start({
-        sessionId: pendingId,
+        sessionId: pending.sessionId,
         src,
         cell: a.cell,
         group: a.group,
@@ -47,7 +59,7 @@ export function MainPage() {
     return () => {
       cancelled = true;
     };
-  }, [hasSession, runtime, pendingId, src]);
+  }, [hasSession, runtime, src]);
 
   if (!hasSession) return <Loading />;
   return <FlowRunner runtime={runtime} />;
@@ -79,7 +91,7 @@ function DevSession({ cell }: { cell: Cell }) {
   useEffect(() => runtime.attachLifecycle(), [runtime]);
 
   useEffect(() => {
-    if (hasSession) return;
+    if (hasSession || runtime.store.getState().session) return;
     runtime.flow.start({
       sessionId: newSessionId(),
       src,
