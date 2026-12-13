@@ -5,6 +5,8 @@
   border: 1px solid var(--glass-dark-border);
   border-radius: var(--radius-card);
   font-family: var(--f-mono);
+  font-variant-ligatures: none;
+  font-feature-settings: "liga" 0, "calt" 0;
   font-size: 1rem;
   font-weight: 500;
   line-height: 1.7;

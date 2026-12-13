@@ -177,3 +177,32 @@
   transform-origin: left;
   transition: transform var(--dur) var(--ease);
 }
+
+/* вертикальный список: длинные варианты с кодом, каждая карточка на всю ширину */
+.choicesColumn {
+  flex-direction: column;
+  flex-wrap: nowrap;
+}
+
+.choicesColumn .choice {
+  flex: none;
+}
+
+.choicesColumn .choiceFace {
+  justify-content: flex-start;
+  text-align: left;
+  overflow-wrap: anywhere;
+  padding-block: var(--s-3);
+}
+
+.choiceText {
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* код внутри варианта не рвётся, пока помещается в строку; на узком экране переносится по пробелам внутри карточки */
+.choicesColumn .choiceText code {
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  text-align: left;
+}

@@ -77,6 +77,7 @@ function TestStep({ session, complete, log, phase }: StepProps & { phase: TestPh
         {item.code ? <CodeBlock code={item.code} /> : null}
         <RadioGroup
           legend="Выберите один ответ"
+          layout="column"
           name={`item-${item.id}`}
           options={options.map((o) => ({
             value: o.id,
