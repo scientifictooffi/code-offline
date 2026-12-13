@@ -3,6 +3,7 @@ import { ConsentStep } from './screens/ConsentStep';
 import { DoneStep } from './screens/DoneStep';
 import { IntakeStep } from './screens/IntakeStep';
 import { PlaceholderStep } from './screens/PlaceholderStep';
+import { Episode1Step, Episode2Step } from '@/story';
 import type { StepComponent } from './types';
 
 /**
@@ -14,9 +15,9 @@ export const stepRegistry: Record<Step, StepComponent> = {
   consent: ConsentStep,
   intake: IntakeStep,
   pretest: PlaceholderStep,
-  episode1: PlaceholderStep,
+  episode1: Episode1Step,
   survey1: PlaceholderStep,
-  episode2: PlaceholderStep,
+  episode2: Episode2Step,
   retell: PlaceholderStep,
   survey2: PlaceholderStep,
   posttest: PlaceholderStep,
