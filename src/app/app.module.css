@@ -1,0 +1,29 @@
+.tableWrap {
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--f-mono);
+  font-size: var(--t-small);
+}
+
+.table th,
+.table td {
+  padding: var(--s-2) var(--s-3) var(--s-2) 0;
+  border-bottom: 1px solid rgba(21, 18, 46, 0.15);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.table th {
+  color: var(--ink-soft);
+  font-weight: 600;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-3);
+}
