@@ -284,6 +284,8 @@
 
 .mono {
   font-family: var(--f-mono);
+  font-variant-ligatures: none;
+  font-feature-settings: "liga" 0, "calt" 0;
 }
 
 .body {
@@ -422,6 +424,8 @@
   padding: var(--s-4);
   color: #9a93c8;
   font-family: var(--f-mono);
+  font-variant-ligatures: none;
+  font-feature-settings: "liga" 0, "calt" 0;
   font-size: var(--t-small);
 }
 
@@ -429,6 +433,8 @@
   margin: 0;
   padding: var(--s-2) var(--s-4) var(--s-4);
   font-family: var(--f-mono);
+  font-variant-ligatures: none;
+  font-feature-settings: "liga" 0, "calt" 0;
   font-size: 0.9375rem;
   line-height: 1.6;
   overflow-x: auto;
@@ -612,6 +618,8 @@
 
 .option[data-mono] {
   font-family: var(--f-mono);
+  font-variant-ligatures: none;
+  font-feature-settings: "liga" 0, "calt" 0;
 }
 
 .key {
