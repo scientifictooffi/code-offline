@@ -1,11 +1,13 @@
 import { PaperWindow } from '@/ui';
+import { PosttestReview } from '@/tests/Review';
+import type { StepProps } from '../types';
 
-/** Финальный экран. Место под разбор ответов посттеста наполняет этап 2 (см. data-slot="review"). */
-export function DoneStep() {
+/** Финальный экран: благодарность и разбор посттеста (если ответы сохранены локально). */
+export function DoneStep({ session }: Pick<StepProps, 'session'> & Partial<StepProps>) {
   return (
     <PaperWindow data-step="done" title="Спасибо!">
       <p>Вы прошли урок до конца. Ваши ответы отправлены.</p>
-      <section data-slot="review" aria-label="Разбор ответов посттеста" />
+      <PosttestReview session={session} />
     </PaperWindow>
   );
 }
