@@ -1,7 +1,8 @@
 import { createContext, useContext, type ComponentType } from 'react';
 import type { LogEvent } from '@/data/events';
 import type { Session, SessionPatch } from '@/session/types';
-import type { EpisodeProgress, ReactionRule } from './types';
+import type { NodeN } from '@/data/events';
+import type { BonusResult, EpisodeProgress, ReactionRule } from './types';
 
 export const DEFAULT_BOT_NAME = 'Сәт Bot';
 
@@ -20,6 +21,26 @@ export interface GateProps {
   proceed: () => void;
 }
 
+/** Что получает карточка дополнительного вопроса. */
+export interface BonusProps {
+  node: NodeN;
+  session: Session;
+  /** Ответ уже дан (после перезагрузки карточка показывает результат). */
+  answer: BonusResult | null;
+  onAnswer: (result: BonusResult) => void;
+  /** Подпись и обработчик кнопки «дальше» после ответа. */
+  nextLabel: string;
+  onNext: () => void;
+}
+
+/** Невидимый наблюдатель за ходом эпизода (звук, журнал изменений настроения). */
+export interface ObserverProps {
+  progress: EpisodeProgress;
+  log: LogEvent;
+  /** Открыто окно с видео. */
+  videoOpen: boolean;
+}
+
 /**
  * Точки расширения для игрового слоя. Историю переписывать не нужно: передайте объект через
  * <StoryExtensionsProvider> (или подмените Episode1Step/Episode2Step в flow/registry.ts).
@@ -31,6 +52,10 @@ export interface StoryExtensions {
   Widgets?: ComponentType<{ progress: EpisodeProgress }>;
   /** Содержимое строки меню слева от часов истории (таймер «до открытия»). */
   MenuExtra?: ComponentType<{ progress: EpisodeProgress }>;
+  /** Шаги bonus сценария (дополнительный вопрос по узлу). Без этого поля такие шаги пропускаются. */
+  Bonus?: ComponentType<BonusProps>;
+  /** Монтируется вместе с эпизодом: следит за progress, пишет журнал, управляет звуком. */
+  Observer?: ComponentType<ObserverProps>;
   /** Заменяет обычный список задач дня в окне «Заметки» (без отметок). */
   hideDayTasks?: boolean;
   /** Значки-реакции в чате сразу после выбора в узле (игровой слой). Реплики не меняются. */

@@ -116,7 +116,14 @@ export interface ChoiceBeat extends Base {
   hint?: string;
 }
 
+/** Дополнительный вопрос по узлу (игровой слой). В эпизоде без слоя такие шаги выбрасываются из сценария. */
+export interface BonusBeat extends Base {
+  kind: 'bonus';
+  node: NodeN;
+}
+
 export type Beat =
+  | BonusBeat
   | MsgBeat
   | NarrBeat
   | NoteBeat
@@ -176,6 +183,14 @@ export interface EpisodeProgress {
   closed: NodeN[];
   /** Сейчас показана сцена перед завершением эпизода (секретная задача). */
   sceneOpen: boolean;
+  /** Ответы на дополнительные вопросы (игровой слой). */
+  bonus: Partial<Record<NodeN, BonusResult>>;
+}
+
+/** Ответ на дополнительный вопрос: одна попытка. */
+export interface BonusResult {
+  option: string;
+  correct: boolean;
 }
 
 /** Правило реакций: какие значки добавить в чат сразу после выбора в узле. */

@@ -16,11 +16,13 @@ import {
   nextPos,
   pathString,
   pendingChoice,
+  withoutBonus,
 } from './engine';
 import { selectBotName, useStoryExtensions } from './extensions';
 import { freshState, loadState, saveState, storyKey, type StoryState } from './persist';
 import { SCRIPTS } from './scripts';
-import type { EpisodeNo, VideoNo } from './types';
+import type { BonusResult, EpisodeNo, VideoNo } from './types';
+import type { NodeN } from '@/data/events';
 
 const VIDEOS: Record<EpisodeNo, [VideoNo, VideoNo]> = { 1: [1, 2], 2: [3, 4] };
 
@@ -39,7 +41,7 @@ function initState(storage: Storage, key: string, script: ReturnType<typeof expa
 /** Один эпизод истории: рабочий стол, ход по шагам сценария, сохранение позиции, события и complete. */
 export function EpisodeStep({ episode, session, complete, log }: Props) {
   const ext = useStoryExtensions();
-  const script = SCRIPTS[episode];
+  const script = useMemo(() => (ext.Bonus ? SCRIPTS[episode] : withoutBonus(SCRIPTS[episode])), [episode, ext.Bonus]);
   const gameLayer = gameLayerFor(session.group, episode);
   const botName = selectBotName(session, ext);
   const initial = useMemo(() => (episode === 1 ? emptyFlags() : flagsFromSession(session)), [episode, session]);
@@ -72,6 +74,9 @@ export function EpisodeStep({ episode, session, complete, log }: Props) {
   const current = list[state.pos]?.beat ?? null;
   const choice = pendingChoice(list, state.pos, state.picks);
   const atEnd = isEnd(list, state.pos, state.picks);
+  const bonusNode: NodeN | null = current?.kind === 'bonus' ? current.node : null;
+  const bonusAnswer = bonusNode ? (state.bonus[bonusNode] ?? null) : null;
+  const bonusPending = bonusNode !== null && bonusAnswer === null;
   const progress = useMemo(
     () =>
       buildProgress({
@@ -85,8 +90,9 @@ export function EpisodeStep({ episode, session, complete, log }: Props) {
         list,
         pos: state.pos,
         sceneOpen: scene,
+        bonus: state.bonus,
       }),
-    [episode, gameLayer, botName, script, initial, state.picks, state.hints, list, state.pos, scene],
+    [episode, gameLayer, botName, script, initial, state.picks, state.hints, list, state.pos, scene, state.bonus],
   );
 
   // первое сохранение: позиция «первая остановка» должна пережить перезагрузку
@@ -172,14 +178,35 @@ export function EpisodeStep({ episode, session, complete, log }: Props) {
     commit({ ...s, hints: [...s.hints, c.node] });
   };
 
+  // показ дополнительного вопроса пишется в журнал один раз (флаг переживает перезагрузку)
+  useEffect(() => {
+    if (!bonusNode) return;
+    const s = stateRef.current;
+    if (s.bonusShown.includes(bonusNode)) return;
+    log({ type: 'bonus_shown', data: { node: bonusNode } });
+    commit({ ...s, bonusShown: [...s.bonusShown, bonusNode] });
+  }, [bonusNode, log, commit]);
+
+  const answerBonus = (result: BonusResult) => {
+    const s = stateRef.current;
+    const beat = expand(script, initial, s.picks)[s.pos]?.beat;
+    if (beat?.kind !== 'bonus' || s.bonus[beat.node]) return;
+    log({
+      type: 'bonus_answer',
+      data: { node: beat.node, option: result.option, correct: result.correct, ms: Date.now() - s.since },
+    });
+    commit({ ...s, bonus: { ...s.bonus, [beat.node]: result } });
+  };
+
   const videoBlocked = current?.kind === 'video' && !state.videoDone[String(current.n)];
-  const canNext = !choice && !videoBlocked && !scene && !gateOpen && openVideo === null;
+  const canNext = !choice && !bonusPending && !videoBlocked && !scene && !gateOpen && openVideo === null;
 
   const next = () => {
     const s = stateRef.current;
     const l = expand(script, initial, s.picks);
     if (pendingChoice(l, s.pos, s.picks)) return;
     const beat = l[s.pos]?.beat;
+    if (beat?.kind === 'bonus' && !s.bonus[beat.node]) return;
     if (beat?.kind === 'video' && !s.videoDone[String(beat.n)]) return;
     if (isEnd(l, s.pos, s.picks)) {
       requestFinish();
@@ -238,6 +265,8 @@ export function EpisodeStep({ episode, session, complete, log }: Props) {
   const openMeta = openVideo !== null ? view.chat.find((c) => c.kind === 'video' && c.n === openVideo) : null;
   const Scene = ext.beforeComplete?.Scene;
   const GateScene = gate?.Scene;
+  const BonusCard = ext.Bonus;
+  const Observer = ext.Observer;
 
   return (
     <>
@@ -250,16 +279,29 @@ export function EpisodeStep({ episode, session, complete, log }: Props) {
         videoDone={state.videoDone}
         onOpenVideo={setOpenVideo}
         action={
-          <ActionCard
-            choice={choice}
-            hintUsed={choice ? state.hints.includes(choice.node) : false}
-            onPick={pick}
-            onHint={hint}
-            next={nextAction}
-            onNext={next}
-          />
+          bonusNode && BonusCard ? (
+            <BonusCard
+              key={bonusNode}
+              node={bonusNode}
+              session={session}
+              answer={bonusAnswer}
+              onAnswer={answerBonus}
+              nextLabel={current?.button ?? 'Далее'}
+              onNext={next}
+            />
+          ) : (
+            <ActionCard
+              choice={choice}
+              hintUsed={choice ? state.hints.includes(choice.node) : false}
+              onPick={pick}
+              onHint={hint}
+              next={nextAction}
+              onNext={next}
+            />
+          )
         }
       />
+      {Observer ? <Observer progress={progress} log={log} videoOpen={openVideo !== null} /> : null}
       {openVideo !== null && openMeta && openMeta.kind === 'video' ? (
         <VideoOverlay
           key={openVideo}
