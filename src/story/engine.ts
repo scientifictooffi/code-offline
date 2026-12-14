@@ -87,6 +87,7 @@ export function isStop(beat: Beat): boolean {
     beat.kind === 'narr' ||
     beat.kind === 'note' ||
     beat.kind === 'video' ||
+    beat.kind === 'bonus' ||
     beat.kind === 'choice' ||
     beat.kind === 'story'
   );
@@ -242,6 +243,7 @@ export interface ProgressInput {
   list: Expanded[];
   pos: number;
   sceneOpen?: boolean;
+  bonus?: EpisodeProgress['bonus'];
 }
 
 export function buildProgress(i: ProgressInput): EpisodeProgress {
@@ -259,7 +261,13 @@ export function buildProgress(i: ProgressInput): EpisodeProgress {
     atEnd: isEnd(i.list, i.pos, i.picks),
     closed: closedNodes(i.list, i.pos, i.picks),
     sceneOpen: i.sceneOpen === true,
+    bonus: i.bonus ?? {},
   };
+}
+
+/** Без игрового слоя дополнительных вопросов нет: шаги bonus выбрасываются, сюжет остаётся прежним. */
+export function withoutBonus(script: Beat[]): Beat[] {
+  return script.some((b) => b.kind === 'bonus') ? script.filter((b) => b.kind !== 'bonus') : script;
 }
 
 /** Правило финала из сценария. */

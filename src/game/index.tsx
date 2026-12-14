@@ -6,7 +6,9 @@ import type { EpisodeNo } from '@/story';
 import { getBotName, hasCustomBotName, wasBotNameAsked } from './botName';
 import { BotNameScene, SecretScene } from './Scenes';
 import { secretUnlocked, reactionRule } from './tasks';
-import { MenuTimer, Widgets } from './Widgets';
+import { BonusCard } from './Bonus';
+import { GameObserver } from './Observer';
+import { MenuExtras, Widgets } from './Widgets';
 
 /** Имя бота хранится в localStorage и звучит во всех эпизодах, в том числе без игрового слоя. */
 const PLAIN: StoryExtensions = { getBotName };
@@ -15,7 +17,9 @@ function gameExtensions(episode: EpisodeNo): StoryExtensions {
   return {
     getBotName,
     Widgets,
-    MenuExtra: MenuTimer,
+    MenuExtra: MenuExtras,
+    Bonus: BonusCard,
+    Observer: GameObserver,
     hideDayTasks: true,
     reactions: reactionRule(episode),
     // эти столбцы пишет только игровой эпизод: эпизод без слоя их не трогает

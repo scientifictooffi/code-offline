@@ -1,4 +1,7 @@
+import { useState, useSyncExternalStore } from 'react';
 import type { EpisodeProgress } from '@/story/types';
+import { MOOD_MAX, moodCaption, moodEvents, moodLevel } from './mood';
+import { sound } from './sound';
 import { TASKS, doneTasks, ringCount, untilOpening } from './tasks';
 import styles from './game.module.css';
 
@@ -7,6 +10,41 @@ export function MenuTimer({ progress }: { progress: EpisodeProgress }) {
   return (
     <span className={styles.timer} data-timer>
       до открытия {untilOpening(progress.clock)}
+    </span>
+  );
+}
+
+function SoundToggle() {
+  const muted = useSyncExternalStore(sound.subscribe, sound.isMuted);
+  return (
+    <button
+      type="button"
+      className={styles.mute}
+      onClick={() => sound.setMuted(!muted)}
+      aria-pressed={muted}
+      aria-label={muted ? 'Включить звук' : 'Выключить звук'}
+      title={muted ? 'Включить звук' : 'Выключить звук'}
+      data-sound-skip
+      data-sound-toggle
+    >
+      <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true">
+        <path d="M3 8v4h3l4 3.5v-11L6 8z" fill="currentColor" />
+        {muted ? (
+          <path d="M13 7.5l4 5m0-5l-4 5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+        ) : (
+          <path d="M13 7a4 4 0 010 6m2-8.5a7 7 0 010 11" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+        )}
+      </svg>
+    </button>
+  );
+}
+
+/** Строка меню игрового слоя: переключатель звука и таймер. */
+export function MenuExtras({ progress }: { progress: EpisodeProgress }) {
+  return (
+    <span className={styles.menuExtras}>
+      <SoundToggle />
+      <MenuTimer progress={progress} />
     </span>
   );
 }
@@ -51,6 +89,56 @@ function Tracker({ progress }: { progress: EpisodeProgress }) {
   );
 }
 
+function Cup({ full }: { full: boolean }) {
+  return (
+    <svg className={styles.cup} viewBox="0 0 28 26" width="28" height="26" aria-hidden="true" data-cup={full ? 'full' : 'empty'}>
+      <path
+        d="M4 9h15v5.5a6 6 0 0 1-6 6h-3a6 6 0 0 1-6-6z M19 11h2a3 3 0 0 1 0 6h-2"
+        fill={full ? 'currentColor' : 'none'}
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinejoin="round"
+        strokeLinecap="round"
+      />
+      {full ? <path d="M9 2.5c-1 1.2 1 2 0 3.5m5-3.5c-1 1.2 1 2 0 3.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" opacity="0.6" /> : null}
+    </svg>
+  );
+}
+
+/** «Настроение Гульнар»: три чашки и строка о последнем изменении. Выводится из хода эпизода, поэтому переживает перезагрузку. */
+function Mood({ progress }: { progress: EpisodeProgress }) {
+  const events = moodEvents(progress);
+  const level = moodLevel(events);
+  const caption = moodCaption(events);
+  // анимируем только изменение на экране, но не состояние, восстановленное после перезагрузки
+  const [seen, setSeen] = useState(level);
+  const [anim, setAnim] = useState<{ dir: 'down' | 'up'; n: number } | null>(null);
+  if (seen !== level) {
+    setSeen(level);
+    setAnim({ dir: level < seen ? 'down' : 'up', n: (anim?.n ?? 0) + 1 });
+  }
+  return (
+    <section
+      className={`${styles.card} ${styles.mood}`}
+      aria-label={`Настроение Гульнар: ${level} из ${MOOD_MAX}`}
+      data-widget="mood"
+      data-level={level}
+    >
+      <h2 className={styles.title}>Настроение Гульнар</h2>
+      <div className={styles.cups} key={anim?.n ?? 0} data-anim={anim?.dir}>
+        {Array.from({ length: MOOD_MAX }, (_, i) => (
+          <span key={i} className={styles.cupSlot}>
+            <Cup full={i < level} />
+          </span>
+        ))}
+      </div>
+      <p className={styles.moodCaption} role="status" aria-live="polite" data-mood-caption>
+        {caption}
+      </p>
+    </section>
+  );
+}
+
 const R = 30;
 const C = 2 * Math.PI * R;
 
@@ -88,6 +176,7 @@ export function Widgets({ progress }: { progress: EpisodeProgress }) {
   return (
     <>
       <Tracker progress={progress} />
+      <Mood progress={progress} />
       <Ring progress={progress} />
     </>
   );

@@ -1,7 +1,7 @@
 import { readJson, writeJson } from '@/data/kv';
 import { NS_DEV, NS_MAIN } from '@/flow/runtime';
 import type { Session } from '@/session/types';
-import type { EpisodeNo } from './types';
+import type { BonusResult, EpisodeNo } from './types';
 
 /** Что переживает перезагрузку страницы: выборы, позиция и просмотр видео. Флаги выводятся из выборов. */
 export interface StoryState {
@@ -17,6 +17,10 @@ export interface StoryState {
   startedAt: number;
   /** Когда показан текущий шаг (для ms выбора). */
   since: number;
+  /** Дополнительные вопросы игрового слоя: ответ по узлу (одна попытка). */
+  bonus: Record<string, BonusResult>;
+  /** Узлы, для которых вопрос уже показан и записан в журнал (после перезагрузки не повторяется). */
+  bonusShown: string[];
 }
 
 /** Ключ localStorage: то же пространство, что и у сессии (основное или dev), плюс id сессии и эпизод. */
@@ -26,7 +30,7 @@ export function storyKey(session: Pick<Session, 'isTest' | 'sessionId'>, episode
 }
 
 export function freshState(now: number): StoryState {
-  return { v: 1, picks: {}, pos: -1, hints: [], videoPct: {}, videoDone: {}, startedAt: now, since: now };
+  return { v: 1, picks: {}, pos: -1, hints: [], videoPct: {}, videoDone: {}, startedAt: now, since: now, bonus: {}, bonusShown: [] };
 }
 
 export function loadState(storage: Storage, key: string): StoryState | null {
@@ -43,6 +47,8 @@ export function loadState(storage: Storage, key: string): StoryState | null {
     videoDone: raw.videoDone ?? {},
     startedAt: raw.startedAt ?? Date.now(),
     since: raw.since ?? Date.now(),
+    bonus: raw.bonus && typeof raw.bonus === 'object' ? raw.bonus : {},
+    bonusShown: Array.isArray(raw.bonusShown) ? raw.bonusShown : [],
   };
 }
 

@@ -254,3 +254,189 @@
   color: var(--ink-soft);
   font-size: var(--t-small);
 }
+
+/* ---------- настроение Гульнар ---------- */
+
+.mood {
+  flex-direction: column;
+  gap: var(--s-2);
+  padding: var(--s-4);
+  background: var(--glass-light);
+  color: var(--ink);
+}
+
+.cups {
+  display: flex;
+  gap: var(--s-3);
+  color: #a8541a;
+}
+
+.cupSlot {
+  display: grid;
+  place-items: center;
+}
+
+.cup {
+  transition: opacity var(--dur) var(--ease);
+}
+
+.cupSlot:has([data-cup='empty']) {
+  color: rgba(21, 18, 46, 0.3);
+}
+
+.cups[data-anim='down'] {
+  animation: moodShake 520ms var(--ease);
+}
+
+.cups[data-anim='up'] {
+  animation: moodPop 520ms var(--ease);
+}
+
+.cups[data-anim] + .moodCaption {
+  animation: moodFade 700ms var(--ease);
+}
+
+.moodCaption {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: var(--t-small);
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+@keyframes moodShake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  20% {
+    transform: translateX(-5px) rotate(-4deg);
+  }
+  45% {
+    transform: translateX(5px) rotate(4deg);
+  }
+  70% {
+    transform: translateX(-3px);
+  }
+}
+
+@keyframes moodPop {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.18) translateY(-3px);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes moodFade {
+  from {
+    opacity: 0.2;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cups[data-anim],
+  .cups[data-anim] + .moodCaption {
+    animation: none;
+  }
+}
+
+/* ---------- звук в строке меню ---------- */
+
+.menuExtras {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+}
+
+.mute {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.16);
+  color: inherit;
+  cursor: pointer;
+}
+
+.mute:hover {
+  background: rgba(255, 255, 255, 0.28);
+}
+
+.mute[aria-pressed='true'] {
+  opacity: 0.7;
+}
+
+/* ---------- дополнительный вопрос ---------- */
+
+.bonusTag {
+  align-self: flex-start;
+  margin: 0;
+  padding: 2px var(--s-3);
+  border-radius: 999px;
+  background: var(--code-input);
+  color: var(--ink);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.bonusOption[data-state='right'] {
+  border-color: #1c9c3b;
+  background: #e6f6ea;
+}
+
+.bonusOption[data-state='wrong'] {
+  border-color: #c0392b;
+  background: #fbeae8;
+}
+
+.bonusOption[data-state='idle'] {
+  opacity: 0.6;
+}
+
+.bonusOption:disabled {
+  cursor: default;
+}
+
+.bonusResult {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+}
+
+.bonusVerdict {
+  margin: 0;
+  font-weight: 700;
+}
+
+.bonusWhy {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: var(--t-small);
+  line-height: 1.4;
+}
+
+@media (max-width: 400px) {
+  .mute {
+    width: 24px;
+    height: 24px;
+  }
+
+  .menuExtras {
+    gap: var(--s-1);
+  }
+
+  .timer {
+    padding: 2px 8px;
+  }
+}
