@@ -21,6 +21,8 @@ export interface StoryState {
   bonus: Record<string, BonusResult>;
   /** Узлы, для которых вопрос уже показан и записан в журнал (после перезагрузки не повторяется). */
   bonusShown: string[];
+  /** Вводный экран эпизода 1 закрыт. */
+  introDone: boolean;
 }
 
 /** Ключ localStorage: то же пространство, что и у сессии (основное или dev), плюс id сессии и эпизод. */
@@ -30,7 +32,7 @@ export function storyKey(session: Pick<Session, 'isTest' | 'sessionId'>, episode
 }
 
 export function freshState(now: number): StoryState {
-  return { v: 1, picks: {}, pos: -1, hints: [], videoPct: {}, videoDone: {}, startedAt: now, since: now, bonus: {}, bonusShown: [] };
+  return { v: 1, picks: {}, pos: -1, hints: [], videoPct: {}, videoDone: {}, startedAt: now, since: now, bonus: {}, bonusShown: [], introDone: false };
 }
 
 export function loadState(storage: Storage, key: string): StoryState | null {
@@ -49,6 +51,8 @@ export function loadState(storage: Storage, key: string): StoryState | null {
     since: raw.since ?? Date.now(),
     bonus: raw.bonus && typeof raw.bonus === 'object' ? raw.bonus : {},
     bonusShown: Array.isArray(raw.bonusShown) ? raw.bonusShown : [],
+    // старые сохранения без поля: эпизод уже идёт, вводный экран не показываем
+    introDone: typeof raw.introDone === 'boolean' ? raw.introDone : true,
   };
 }
 
