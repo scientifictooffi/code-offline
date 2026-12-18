@@ -24,9 +24,12 @@ export function randomCell(random: () => number = Math.random): Cell {
   return CELLS[Math.min(CELLS.length - 1, Math.floor(random() * CELLS.length))];
 }
 
-/** Группа 1: эпизод 1 без игрового слоя, эпизод 2 с ним. Группа 2: наоборот. */
-export function gameLayerFor(group: Group, episode: Episode): boolean {
-  return group === 1 ? episode === 2 : episode === 1;
+/** Форма игрового слоя: встроенная (внутри окон истории) или внешняя (панель и всплывающие окна). */
+export type LayerForm = 'inner' | 'outer';
+
+/** Каждый участник видит обе формы. Группа 1: эпизод 1 встроенная, эпизод 2 внешняя. Группа 2: наоборот. */
+export function layerFormFor(group: Group, episode: Episode): LayerForm {
+  return (group === 1) === (episode === 1) ? 'inner' : 'outer';
 }
 
 /** AB: претест форма A, посттест форма B. BA: наоборот. */

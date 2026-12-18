@@ -1,36 +1,17 @@
 import { createContext, useContext, type ComponentType } from 'react';
 import type { LogEvent } from '@/data/events';
 import type { Session, SessionPatch } from '@/session/types';
-import type { NodeN } from '@/data/events';
-import type { BonusResult, EpisodeProgress, ReactionRule } from './types';
+import type { Expanded, Picks } from './engine';
+import type { LayerForm, LayerPlan } from './layer';
+import type { Beat, EpisodeNo, EpisodeProgress, Flags } from './types';
 
 export const DEFAULT_BOT_NAME = 'Сәт Bot';
-
-/** Что получает секретная сцена: ход эпизода и способ завершить эпизод. */
-export interface BeforeCompleteProps {
-  progress: EpisodeProgress;
-  log: LogEvent;
-  /** Закрыть сцену и завершить эпизод; extra дописывается в complete (например, secret_task: true). */
-  proceed: (extra?: SessionPatch & { secret_task?: boolean }) => void;
-}
 
 /** Что получает сцена-вопрос (имя бота): сессия, журнал и «закрыть и идти дальше». */
 export interface GateProps {
   session: Session;
   log: LogEvent;
   proceed: () => void;
-}
-
-/** Что получает карточка дополнительного вопроса. */
-export interface BonusProps {
-  node: NodeN;
-  session: Session;
-  /** Ответ уже дан (после перезагрузки карточка показывает результат). */
-  answer: BonusResult | null;
-  onAnswer: (result: BonusResult) => void;
-  /** Подпись и обработчик кнопки «дальше» после ответа. */
-  nextLabel: string;
-  onNext: () => void;
 }
 
 /** Невидимый наблюдатель за ходом эпизода (звук, журнал изменений настроения). */
@@ -41,6 +22,15 @@ export interface ObserverProps {
   videoOpen: boolean;
 }
 
+/** Всё, из чего слой выводит свои события: только ход эпизода, никакого собственного состояния. */
+export interface LayerInput {
+  episode: EpisodeNo;
+  list: Expanded[];
+  picks: Picks;
+  flags: Flags;
+  botName: string;
+}
+
 /**
  * Точки расширения для игрового слоя. Историю переписывать не нужно: передайте объект через
  * <StoryExtensionsProvider> (или подмените Episode1Step/Episode2Step в flow/registry.ts).
@@ -48,33 +38,30 @@ export interface ObserverProps {
 export interface StoryExtensions {
   /** Имя бота: единственный источник для всех реплик ({bot}) и интерфейса. По умолчанию «Сәт Bot». */
   getBotName?: (session: Session) => string;
-  /** Виджеты в правой колонке рабочего стола (трекер задач, кольцо «сдано с первого раза»). */
-  Widgets?: ComponentType<{ progress: EpisodeProgress }>;
-  /** Содержимое строки меню слева от часов истории (таймер «до открытия»). */
+  /** Форма слоя в этом эпизоде. Без неё слоя нет. */
+  form?: LayerForm;
+  /** События слоя, выведенные из хода эпизода (переживают перезагрузку). */
+  deriveLayer?: (input: LayerInput) => LayerPlan;
+  /** Содержимое строки меню слева от часов истории (звук, таймер). */
   MenuExtra?: ComponentType<{ progress: EpisodeProgress }>;
-  /** Шаги bonus сценария (дополнительный вопрос по узлу). Без этого поля такие шаги пропускаются. */
-  Bonus?: ComponentType<BonusProps>;
+  /** Правая часть шапки окна чата (статус Гульнар апай). */
+  ChatHeader?: ComponentType<{ progress: EpisodeProgress }>;
+  /** Верх окна «Заметки»: задачи, «Без правок», пояснение. Заменяет «Задачу дня». */
+  NotesExtra?: ComponentType<{ progress: EpisodeProgress }>;
+  /** Панель над чатом и всплывающие окна у чата. */
+  Panel?: ComponentType<{ progress: EpisodeProgress }>;
   /** Монтируется вместе с эпизодом: следит за progress, пишет журнал, управляет звуком. */
   Observer?: ComponentType<ObserverProps>;
-  /** Заменяет обычный список задач дня в окне «Заметки» (без отметок). */
-  hideDayTasks?: boolean;
-  /** Значки-реакции в чате сразу после выбора в узле (игровой слой). Реплики не меняются. */
-  reactions?: ReactionRule;
-  /** Дополнение к complete эпизода (столбцы игрового слоя); мерджится до extra из beforeComplete. */
+  /** Дополнение к complete эпизода (столбцы игрового слоя); мерджится до extra. */
   completePatch?: (progress: EpisodeProgress, session: Session) => SessionPatch;
-  /**
-   * Вопрос к участнику до начала действия (имя бота). start — до первой реплики эпизода,
-   * beforeLearning — при переходе к первому учебному узлу. Пока shouldShow истинно, горячие клавиши истории выключены.
-   */
+  /** Вопрос к участнику перед шагом истории (имя бота). Пока он открыт, горячие клавиши истории выключены. */
   gate?: {
-    position: 'start' | 'beforeLearning';
+    /** Вопрос открывается, когда история собирается показать этот шаг. */
+    triggerAt: (beat: Beat) => boolean;
     shouldShow: (session: Session) => boolean;
     Scene: ComponentType<GateProps>;
-  };
-  /** Сцена после последней сцены эпизода и до complete (секретная задача). */
-  beforeComplete?: {
-    shouldShow: (progress: EpisodeProgress) => boolean;
-    Scene: ComponentType<BeforeCompleteProps>;
+    /** Сцена встроена в окно чата (иначе — отдельное окно поверх рабочего стола). */
+    inline?: boolean;
   };
 }
 

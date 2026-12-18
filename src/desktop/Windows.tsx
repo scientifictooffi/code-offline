@@ -21,9 +21,11 @@ interface WinProps {
   children: ReactNode;
   label?: string;
   dataPane?: string;
+  /** Правая часть шапки окна. */
+  right?: ReactNode;
 }
 
-export function GlassWindow({ title, tone, mono, children, label, dataPane }: WinProps) {
+export function GlassWindow({ title, tone, mono, children, label, dataPane, right }: WinProps) {
   return (
     <section
       className={`${styles.win} ${tone === 'dark' ? styles.dark : styles.light}`}
@@ -33,6 +35,7 @@ export function GlassWindow({ title, tone, mono, children, label, dataPane }: Wi
       <header className={styles.bar}>
         <Dots />
         <span className={mono ? styles.mono : undefined}>{title}</span>
+        {right ? <span className={styles.barRight}>{right}</span> : null}
       </header>
       {children}
     </section>
@@ -40,7 +43,7 @@ export function GlassWindow({ title, tone, mono, children, label, dataPane }: Wi
 }
 
 const NAMES: Record<Exclude<Speaker, 'bot'>, string> = {
-  gulnar: 'Гүлнар апай',
+  gulnar: 'Гульнар апай',
   daniyar: 'Данияр · ментор',
   aruzhan: 'Аружан',
   timur: 'Тимур',
@@ -55,17 +58,21 @@ interface ChatProps {
   videoPct: Record<string, number>;
   videoDone: Record<string, boolean>;
   onOpenVideo: (n: VideoNo) => void;
+  /** Шапка окна справа (статус Гульнар апай). */
+  header?: ReactNode;
+  /** Встроенная сцена в конце чата (вопрос про имя бота). */
+  tail?: ReactNode;
 }
 
-export function ChatWindow({ items, botName, videoPct, videoDone, onOpenVideo }: ChatProps) {
+export function ChatWindow({ items, botName, videoPct, videoDone, onOpenVideo, header, tail }: ChatProps) {
   const bodyRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const el = bodyRef.current;
     if (el) el.scrollTop = el.scrollHeight;
-  }, [items.length]);
+  }, [items.length, tail]);
 
   return (
-    <GlassWindow title="Кофейня «Сәт»" tone="light" dataPane="chat">
+    <GlassWindow title="Кофейня «Сәт»" tone="light" dataPane="chat" right={header}>
       <div className={styles.body} ref={bodyRef} role="log" aria-live="polite">
         <div className={styles.chat}>
           {items.map((item, i) => {
@@ -78,8 +85,15 @@ export function ChatWindow({ items, botName, videoPct, videoDone, onOpenVideo }:
             }
             if (item.kind === 'reaction') {
               return (
-                <p key={i} className={styles.reaction} data-reaction>
+                <p key={i} className={styles.reaction} data-reaction data-layer-line>
                   <span aria-hidden="true">👍</span> {item.text}
+                </p>
+              );
+            }
+            if (item.kind === 'sys') {
+              return (
+                <p key={i} className={styles.sys} data-sys data-layer-line>
+                  {item.text}
                 </p>
               );
             }
@@ -114,7 +128,7 @@ export function ChatWindow({ items, botName, videoPct, videoDone, onOpenVideo }:
             const mine = item.from === 'aruzhan';
             const name = item.from === 'bot' ? botName : NAMES[item.from];
             return (
-              <div key={i} className={styles.row} data-mine={mine ? '' : undefined}>
+              <div key={i} className={styles.row} data-mine={mine ? '' : undefined} data-layer-line={item.layer ? '' : undefined}>
                 <span className={styles.who}>
                   {name} <span className={styles.time}>{item.time}</span>
                 </span>
@@ -122,6 +136,7 @@ export function ChatWindow({ items, botName, videoPct, videoDone, onOpenVideo }:
               </div>
             );
           })}
+          {tail}
         </div>
       </div>
     </GlassWindow>
@@ -210,11 +225,23 @@ export function TerminalWindow({ lines }: { lines: TermLine[] }) {
   );
 }
 
-export function NotesWindow({ notes, botName, showTasks = true }: { notes: string[]; botName: string; showTasks?: boolean }) {
+export function NotesWindow({
+  notes,
+  botName,
+  showTasks = true,
+  extra,
+}: {
+  notes: string[];
+  botName: string;
+  showTasks?: boolean;
+  /** Блок игрового слоя в начале заметок. */
+  extra?: ReactNode;
+}) {
   return (
     <GlassWindow title="Заметки" tone="light" dataPane="notes-win">
       <div className={styles.body} data-notes>
         <div className={styles.notes}>
+          {extra}
           {showTasks ? (
             <>
               <p className={styles.label}>Задача дня</p>

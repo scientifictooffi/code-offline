@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { CELLS, formFor, gameLayerFor, makeCell, parseCell, randomCell } from './cells';
+import { CELLS, formFor, layerFormFor, makeCell, parseCell, randomCell } from './cells';
 import { SESSIONS_HEADER, toColumns } from './columns';
 import { DATA_COLUMNS, emptyData, type Session } from './types';
 
 describe('cell rules', () => {
-  it('group 1: game layer only in episode 2; group 2: only in episode 1', () => {
-    expect([gameLayerFor(1, 1), gameLayerFor(1, 2)]).toEqual([false, true]);
-    expect([gameLayerFor(2, 1), gameLayerFor(2, 2)]).toEqual([true, false]);
+  it('group 1: inner form in episode 1, outer in episode 2; group 2: the other way round', () => {
+    expect([layerFormFor(1, 1), layerFormFor(1, 2)]).toEqual(['inner', 'outer']);
+    expect([layerFormFor(2, 1), layerFormFor(2, 2)]).toEqual(['outer', 'inner']);
   });
 
   it('formOrder AB: pretest A, posttest B; BA: the other way round', () => {

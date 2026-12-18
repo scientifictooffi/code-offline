@@ -1,4 +1,4 @@
-/* Игровой слой: виджеты рабочего стола, имя бота, секретная сцена. Стекло и тени — как у окон истории. */
+/* Игровой слой: две формы (встроенная и внешняя), имя бота. Стекло и тени — как у окон истории. */
 
 .timer {
   padding: 2px 10px;
@@ -9,159 +9,26 @@
   white-space: nowrap;
 }
 
-.card {
-  display: flex;
-  min-width: 0;
-  border: 1px solid var(--glass-light-border);
-  border-radius: var(--radius-window);
-  box-shadow: var(--shadow-window);
-  -webkit-backdrop-filter: var(--glass-blur);
-  backdrop-filter: var(--glass-blur);
+/* подсветка изменённого элемента на 1,5 с */
+.flash {
+  animation: flash 1.5s ease-out;
 }
 
-.tracker {
-  flex-direction: column;
-  gap: var(--s-2);
-  padding: var(--s-4);
-  background: var(--glass-light);
-  color: var(--ink);
+@keyframes flash {
+  0%,
+  55% {
+    background-color: rgba(255, 221, 87, 0.95);
+    box-shadow: 0 0 0 3px rgba(255, 221, 87, 0.95);
+    color: var(--ink);
+  }
+  100% {
+    background-color: transparent;
+    box-shadow: 0 0 0 3px transparent;
+  }
 }
 
-.title {
-  margin: 0;
-  color: var(--accent-ink);
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-
-.tasks {
-  display: flex;
-  flex-direction: column;
-  gap: var(--s-2);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.task {
-  display: flex;
-  align-items: center;
-  gap: var(--s-3);
-  color: var(--ink-soft);
-}
-
-.task[data-state='current'] {
-  color: var(--ink);
-  font-weight: 700;
-}
-
-.task[data-state='done'] {
-  color: var(--ink-soft);
-}
-
-.mark {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 20px;
-  height: 20px;
-  border: 2px solid rgba(21, 18, 46, 0.3);
-  border-radius: 50%;
-}
-
-.task[data-state='current'] .mark {
-  border-color: var(--neon-magenta);
-  box-shadow: 0 0 0 3px rgba(255, 61, 213, 0.2);
-}
-
-.task[data-state='done'] .mark {
-  border-color: #1c9c3b;
-  background: #1c9c3b;
-  color: #fff;
-}
-
-.secretMark {
-  border-style: dashed;
-  font-size: 0.7rem;
-  line-height: 1;
-}
-
-.task[data-state='open'] {
-  color: var(--ink);
-  font-weight: 700;
-}
-
-.task[data-state='open'] .secretMark {
-  border-style: solid;
-  border-color: #b87400;
-  background: var(--code-input);
-  color: var(--ink);
-}
-
-.sr {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-}
-
-.ring {
-  align-items: center;
-  gap: var(--s-4);
-  padding: var(--s-3) var(--s-4);
-  background: var(--glass-dark);
-  border-color: var(--glass-dark-border);
-  color: var(--on-dark);
-  font-size: var(--t-small);
-}
-
-.dial {
-  flex: none;
-  width: 76px;
-  height: 76px;
-}
-
-.track {
-  fill: none;
-  stroke: rgba(255, 255, 255, 0.18);
-  stroke-width: 8;
-}
-
-.arc {
-  fill: none;
-  stroke: var(--neon-cyan);
-  stroke-width: 8;
-  stroke-linecap: round;
-  transition: stroke-dasharray var(--dur) var(--ease);
-}
-
-.count {
-  fill: var(--on-dark);
-  font-family: var(--f-display);
-  font-size: 18px;
-  font-weight: 700;
-}
-
-.ringText {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  gap: 2px;
-  overflow-wrap: anywhere;
-}
-
-.botLabel {
-  margin-top: var(--s-1);
-  opacity: 0.85;
-}
-
-.botName {
-  color: var(--neon-lime);
-  font-family: var(--f-display);
-  font-size: var(--t-lead);
+.flashBlock {
+  border-radius: 6px;
 }
 
 /* ---------- сцены поверх рабочего стола ---------- */
@@ -255,96 +122,256 @@
   font-size: var(--t-small);
 }
 
-/* ---------- настроение Гульнар ---------- */
+/* ---------- встроенная форма: статус в шапке чата, заметки ---------- */
 
-.mood {
-  flex-direction: column;
-  gap: var(--s-2);
-  padding: var(--s-4);
-  background: var(--glass-light);
-  color: var(--ink);
+.headStatus {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-1);
+  padding: 1px 6px;
+  border-radius: 999px;
+  color: var(--accent-ink);
+  font-size: 0.75rem;
+  white-space: nowrap;
 }
 
-.cups {
-  display: flex;
-  gap: var(--s-3);
-  color: #a8541a;
-}
-
-.cupSlot {
-  display: grid;
-  place-items: center;
+.headName {
+  font-weight: 600;
 }
 
 .cup {
-  transition: opacity var(--dur) var(--ease);
+  flex: none;
+  width: 16px;
+  height: 15px;
+  color: #7a4a24;
 }
 
-.cupSlot:has([data-cup='empty']) {
-  color: rgba(21, 18, 46, 0.3);
+.cup[data-cup='empty'] {
+  color: #b7b0c9;
 }
 
-.cups[data-anim='down'] {
-  animation: moodShake 520ms var(--ease);
+.layerLines {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  margin-bottom: var(--s-2);
+  padding-bottom: var(--s-2);
+  border-bottom: 1px dashed rgba(21, 18, 46, 0.18);
 }
 
-.cups[data-anim='up'] {
-  animation: moodPop 520ms var(--ease);
-}
-
-.cups[data-anim] + .moodCaption {
-  animation: moodFade 700ms var(--ease);
-}
-
-.moodCaption {
+.layerLines p {
   margin: 0;
+}
+
+.tasksLine {
+  line-height: 1.5;
+}
+
+.taskDone {
+  font-weight: 700;
+}
+
+.taskPending {
   color: var(--ink-soft);
-  font-size: var(--t-small);
-  line-height: 1.35;
+  font-style: italic;
+  opacity: 0.8;
+}
+
+.taskWarn {
+  color: var(--error-ink);
+  font-weight: 700;
+}
+
+.explain {
+  color: var(--accent-ink);
+}
+
+/* ---------- внешняя форма: панель над чатом ---------- */
+
+.panel {
+  position: relative;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  padding: var(--s-2) var(--s-3);
+  border: 1px solid var(--glass-light-border);
+  border-radius: var(--radius-window);
+  background: var(--glass-light);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--shadow-window);
+  color: var(--ink);
+  font-size: 0.8125rem;
+  z-index: 3;
+}
+
+.panelTop,
+.panelRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--s-3);
+  row-gap: 2px;
+}
+
+.panelTop strong {
+  color: var(--accent-ink);
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+}
+
+.panelTimer {
+  margin-left: auto;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: rgba(21, 18, 46, 0.08);
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chip {
+  padding: 0 8px;
+  border-radius: 999px;
+  background: rgba(21, 18, 46, 0.07);
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+
+.chip[data-state='done'] {
+  background: #dff3e4;
+  color: #14692b;
+  font-weight: 700;
+}
+
+.chip[data-state='pending'] {
+  background: #ffe48a;
+  color: #5a4300;
+  font-weight: 700;
+}
+
+.chip[data-state='warn'] {
+  background: #ffd9d4;
+  color: var(--error-ink);
+  font-weight: 700;
+}
+
+.panelRow > span {
+  border-radius: 6px;
+  font-weight: 600;
+}
+
+.hint,
+.card {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s-2);
+  margin: 0;
+  padding: 2px var(--s-2);
+  border-radius: 10px;
+  background: rgba(123, 47, 247, 0.1);
+  color: var(--accent-ink);
+}
+
+.hint span,
+.card div {
+  flex: 1;
+  min-width: 0;
   overflow-wrap: anywhere;
 }
 
-@keyframes moodShake {
-  0%,
-  100% {
-    transform: translateX(0);
-  }
-  20% {
-    transform: translateX(-5px) rotate(-4deg);
-  }
-  45% {
-    transform: translateX(5px) rotate(4deg);
-  }
-  70% {
-    transform: translateX(-3px);
-  }
+.card {
+  background: #fff1b8;
+  color: var(--ink);
 }
 
-@keyframes moodPop {
-  0% {
-    transform: scale(1);
-  }
-  40% {
-    transform: scale(1.18) translateY(-3px);
-  }
-  100% {
-    transform: scale(1);
-  }
+.card b {
+  display: block;
 }
 
-@keyframes moodFade {
+.close {
+  flex: none;
+  min-width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  font-size: 1rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.toasts {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  pointer-events: none;
+}
+
+.toast {
+  max-width: 100%;
+  padding: 3px 12px;
+  border-radius: 999px;
+  background: var(--glass-dark);
+  color: var(--on-dark);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  box-shadow: var(--shadow-card);
+  animation: toastIn var(--dur) var(--ease);
+}
+
+.toast[data-tone='good'] {
+  background: #14692b;
+}
+
+.toast[data-tone='bad'] {
+  background: #b3202f;
+}
+
+.toast[data-tone='pending'] {
+  background: #ffe48a;
+  color: #5a4300;
+}
+
+@keyframes toastIn {
   from {
-    opacity: 0.2;
+    opacity: 0;
+    transform: translateY(-6px);
   }
   to {
     opacity: 1;
+    transform: none;
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .cups[data-anim],
-  .cups[data-anim] + .moodCaption {
-    animation: none;
+/* на телефоне панель закреплена сверху и видна на любой вкладке */
+@media (max-width: 767px) {
+  .panel {
+    position: sticky;
+    top: 0;
+  }
+}
+
+@media (max-width: 400px) {
+  .headName {
+    display: none;
   }
 }
 
@@ -377,55 +404,6 @@
   opacity: 0.7;
 }
 
-/* ---------- дополнительный вопрос ---------- */
-
-.bonusTag {
-  align-self: flex-start;
-  margin: 0;
-  padding: 2px var(--s-3);
-  border-radius: 999px;
-  background: var(--code-input);
-  color: var(--ink);
-  font-size: 0.75rem;
-  font-weight: 700;
-}
-
-.bonusOption[data-state='right'] {
-  border-color: #1c9c3b;
-  background: #e6f6ea;
-}
-
-.bonusOption[data-state='wrong'] {
-  border-color: #c0392b;
-  background: #fbeae8;
-}
-
-.bonusOption[data-state='idle'] {
-  opacity: 0.6;
-}
-
-.bonusOption:disabled {
-  cursor: default;
-}
-
-.bonusResult {
-  display: flex;
-  flex-direction: column;
-  gap: var(--s-2);
-}
-
-.bonusVerdict {
-  margin: 0;
-  font-weight: 700;
-}
-
-.bonusWhy {
-  margin: 0;
-  color: var(--ink-soft);
-  font-size: var(--t-small);
-  line-height: 1.4;
-}
-
 @media (max-width: 400px) {
   .mute {
     width: 24px;
@@ -438,5 +416,35 @@
 
   .timer {
     padding: 2px 8px;
+  }
+}
+
+/* вопрос про имя бота прямо в чате (встроенная форма) */
+.inChat {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  padding: var(--s-2) 0;
+  animation: slideIn var(--dur) var(--ease);
+}
+
+.badge {
+  align-self: flex-start;
+  margin: 0;
+  padding: 2px var(--s-3);
+  border-radius: 999px;
+  background: var(--code-input);
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
   }
 }
