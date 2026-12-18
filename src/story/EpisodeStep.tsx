@@ -19,6 +19,7 @@ import {
   withoutBonus,
 } from './engine';
 import { selectBotName, useStoryExtensions } from './extensions';
+import { Intro } from './Intro';
 import { freshState, loadState, saveState, storyKey, type StoryState } from './persist';
 import { SCRIPTS } from './scripts';
 import type { BonusResult, EpisodeNo, VideoNo } from './types';
@@ -55,6 +56,7 @@ export function EpisodeStep({ episode, session, complete, log }: Props) {
   const [scene, setScene] = useState(false);
   const gate = ext.gate;
   const [gateOpen, setGateOpen] = useState(() => gate?.position === 'start' && gate.shouldShow(session));
+  const introOpen = episode === 1 && !state.introDone;
   const finishing = useRef(false);
 
   const commit = useCallback(
@@ -199,7 +201,7 @@ export function EpisodeStep({ episode, session, complete, log }: Props) {
   };
 
   const videoBlocked = current?.kind === 'video' && !state.videoDone[String(current.n)];
-  const canNext = !choice && !bonusPending && !videoBlocked && !scene && !gateOpen && openVideo === null;
+  const canNext = !choice && !bonusPending && !videoBlocked && !scene && !gateOpen && !introOpen && openVideo === null;
 
   const next = () => {
     const s = stateRef.current;
@@ -226,7 +228,7 @@ export function EpisodeStep({ episode, session, complete, log }: Props) {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || openVideo !== null || scene || gateOpen) return;
+      if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || openVideo !== null || scene || gateOpen || introOpen) return;
       const i = Number(e.key) - 1;
       if (!choice || !Number.isInteger(i) || i < 0 || i >= choice.options.length) return;
       if (e.target instanceof HTMLElement && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
@@ -313,7 +315,8 @@ export function EpisodeStep({ episode, session, complete, log }: Props) {
           onClose={() => setOpenVideo(null)}
         />
       ) : null}
-      {gateOpen && GateScene ? (
+      {introOpen ? <Intro log={log} onDone={() => commit({ ...stateRef.current, introDone: true })} /> : null}
+      {gateOpen && GateScene && !introOpen ? (
         <GateScene
           session={session}
           log={log}

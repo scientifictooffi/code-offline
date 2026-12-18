@@ -22,6 +22,8 @@ export type EventPayload =
     }
   | { type: 'survey_answer'; data: { survey: string; q: string; value: number | string } }
   | { type: 'retell_answer'; data: { q: number | string; length: number; ms: number } }
+  | { type: 'intro_shown'; data: Record<string, never> }
+  | { type: 'intro_done'; data: Record<string, never> }
   | { type: 'bot_named'; data: { length: number } }
   | { type: 'bonus_shown'; data: { node: NodeN } }
   | { type: 'bonus_answer'; data: { node: NodeN; option: string; correct: boolean; ms: number } }
