@@ -84,6 +84,22 @@
   cursor: pointer;
 }
 
+.tab {
+  position: relative;
+}
+
+/* точка «в заметках что-то новое» (телефон) */
+.dot {
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--neon-lime);
+  box-shadow: 0 0 0 2px var(--glass-dark);
+}
+
 .tab[aria-selected='true'] {
   background: var(--accent);
   color: #fff;
@@ -108,7 +124,11 @@
   flex: none;
 }
 
-.grid > [data-pane='chat'] {
+.chatCol {
+  display: contents;
+}
+
+.grid [data-pane='chat'] {
   flex: 1 1 0;
   min-height: 220px;
 }
@@ -183,10 +203,6 @@
   background: transparent;
 }
 
-.sidePart[data-part='widgets'] {
-  flex: none;
-}
-
 @media (min-width: 768px) {
   .tabs {
     display: none;
@@ -203,8 +219,18 @@
     overflow: auto;
   }
 
-  .grid > [data-pane='chat'] {
+  .chatCol {
+    display: flex;
+    flex-direction: column;
     grid-area: chat;
+    position: relative;
+    min-height: 0;
+    min-width: 0;
+    gap: var(--s-3);
+  }
+
+  .grid [data-pane='chat'] {
+    flex: 1 1 0;
     min-height: 0;
   }
 
@@ -235,27 +261,14 @@
 }
 
 @media (max-width: 767px) {
-  .grid[data-tab='notes'] [data-part='widgets'],
-  .grid[data-tab='tasks'] [data-part='notes'] {
-    display: none;
-  }
-
-  .grid[data-tab='tasks'] > [data-pane='chat'],
-  .grid[data-tab='tasks'] > [data-pane='editor'],
-  .grid[data-tab='tasks'] > [data-pane='term'],
   .grid[data-tab='chat'] > [data-pane='notes'],
-  .grid[data-tab='code'] > [data-pane='notes'] {
-    display: none;
-  }
-
+  .grid[data-tab='code'] > [data-pane='notes'],
   .grid[data-tab='chat'] > [data-pane='editor'],
   .grid[data-tab='chat'] > [data-pane='term'],
   .grid[data-tab='notes'] > [data-pane='editor'],
   .grid[data-tab='notes'] > [data-pane='term'],
-  .grid[data-tab='code'] > [data-pane='chat'],
-  .grid[data-tab='code'] > [data-pane='notes'],
-  .grid[data-tab='notes'] > [data-pane='chat'],
-  .grid[data-tab='chat'] > [data-pane='notes'] {
+  .grid[data-tab='code'] [data-pane='chat'],
+  .grid[data-tab='notes'] [data-pane='chat'] {
     display: none;
   }
 }
@@ -300,6 +313,13 @@
 .dots {
   display: flex;
   gap: 6px;
+}
+
+.barRight {
+  display: inline-flex;
+  align-items: center;
+  margin-left: auto;
+  min-width: 0;
 }
 
 .dots i {
@@ -389,6 +409,20 @@
   color: var(--accent-ink);
   font-size: 0.8125rem;
   font-weight: 600;
+  overflow-wrap: anywhere;
+  animation: appear var(--dur) var(--ease);
+}
+
+.sys {
+  align-self: center;
+  margin: 0;
+  max-width: 92%;
+  padding: 2px var(--s-3);
+  border-radius: 999px;
+  background: rgba(21, 18, 46, 0.06);
+  color: var(--ink-soft);
+  font-size: 0.8125rem;
+  text-align: center;
   overflow-wrap: anywhere;
   animation: appear var(--dur) var(--ease);
 }

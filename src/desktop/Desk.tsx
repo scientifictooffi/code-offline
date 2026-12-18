@@ -13,32 +13,42 @@ interface Props {
   videoPct: Record<string, number>;
   videoDone: Record<string, boolean>;
   onOpenVideo: (n: VideoNo) => void;
+  /** Встроенная сцена в конце чата (вопрос про имя бота, встроенная форма). */
+  chatTail?: ReactNode;
   /** Карточка действия (вопрос узла или «Далее»); на телефоне закреплена внизу. */
   action: ReactNode;
 }
 
-type DeskTab = Tab | 'tasks';
-
-const TABS: { id: DeskTab; label: string }[] = [
+const TABS: { id: Tab; label: string }[] = [
   { id: 'chat', label: 'Чат' },
   { id: 'code', label: 'Код' },
   { id: 'notes', label: 'Заметки' },
 ];
-const TASKS_TAB: { id: DeskTab; label: string } = { id: 'tasks', label: 'Задачи' };
+
+/** Сколько раз слой менял заметки (встроенная форма): пояснение при первом появлении плюс события задач и «Без правок». */
+function notesStamp(progress: EpisodeProgress): number {
+  if (progress.layer?.form !== 'inner') return 0;
+  return 1 + progress.layer.events.filter((e) => e.flash.includes('tasks') || e.flash.includes('score')).length;
+}
 
 /**
- * Рабочий стол Аружан. Точки расширения игрового слоя: ext.MenuExtra (строка меню, таймер),
- * ext.Widgets (правая колонка, под заметками), ext.hideDayTasks.
+ * Рабочий стол Аружан. Точки расширения игрового слоя (ext): MenuExtra (строка меню), ChatHeader (шапка чата),
+ * NotesExtra (верх заметок вместо «Задачи дня»), Panel (панель над чатом).
  */
-export function Desk({ view, focusKey, progress, ext, videoPct, videoDone, onOpenVideo, action }: Props) {
-  const [tab, setTab] = useState<DeskTab>(view.focus);
+export function Desk({ view, focusKey, progress, ext, chatTail, videoPct, videoDone, onOpenVideo, action }: Props) {
+  const [tab, setTab] = useState<Tab>(view.focus);
   const [seenKey, setSeenKey] = useState(focusKey);
   if (seenKey !== focusKey) {
     setSeenKey(focusKey);
     setTab(view.focus);
   }
-  const { MenuExtra, Widgets } = ext;
+  const { MenuExtra, ChatHeader, NotesExtra, Panel } = ext;
   const chat: ChatItem[] = view.chat;
+  // точка на вкладке «Заметки» (телефон): слой дописал заметки, а открыта другая вкладка
+  const stamp = notesStamp(progress);
+  const [seenStamp, setSeenStamp] = useState(() => (progress.layer && progress.layer.events.length > 0 ? stamp : 0));
+  if (tab === 'notes' && seenStamp !== stamp) setSeenStamp(stamp);
+  const notesDot = tab !== 'notes' && stamp > seenStamp;
 
   return (
     <div className={styles.desk} data-desk>
@@ -59,7 +69,7 @@ export function Desk({ view, focusKey, progress, ext, videoPct, videoDone, onOpe
       </header>
 
       <div className={styles.tabs} role="tablist" aria-label="Окна">
-        {(Widgets ? [...TABS, TASKS_TAB] : TABS).map((t) => (
+        {TABS.map((t) => (
           <button
             key={t.id}
             type="button"
@@ -69,25 +79,37 @@ export function Desk({ view, focusKey, progress, ext, videoPct, videoDone, onOpe
             onClick={() => setTab(t.id)}
           >
             {t.label}
+            {t.id === 'notes' && notesDot ? <i className={styles.dot} data-notes-dot aria-label="Новое в заметках" /> : null}
           </button>
         ))}
       </div>
 
       <main className={styles.grid} data-tab={tab}>
-        <ChatWindow items={chat} botName={progress.botName} videoPct={videoPct} videoDone={videoDone} onOpenVideo={onOpenVideo} />
+        <div className={styles.chatCol} data-pane="chatcol">
+          {Panel ? <Panel progress={progress} /> : null}
+          <ChatWindow
+            items={chat}
+            botName={progress.botName}
+            videoPct={videoPct}
+            videoDone={videoDone}
+            onOpenVideo={onOpenVideo}
+            header={ChatHeader ? <ChatHeader progress={progress} /> : null}
+            tail={chatTail}
+          />
+        </div>
         <EditorWindow code={view.code} />
         {action}
         <TerminalWindow lines={view.terminal} />
         <div className={styles.side} data-pane="notes">
           <div className={styles.sidePart} data-part="notes">
             {view.doc ? <DocWindow id={view.doc} /> : null}
-            <NotesWindow notes={view.notes} botName={progress.botName} showTasks={!ext.hideDayTasks} />
+            <NotesWindow
+              notes={view.notes}
+              botName={progress.botName}
+              showTasks={!NotesExtra}
+              extra={NotesExtra ? <NotesExtra progress={progress} /> : null}
+            />
           </div>
-          {Widgets ? (
-            <div className={styles.sidePart} data-part="widgets" data-slot="widgets">
-              <Widgets progress={progress} />
-            </div>
-          ) : null}
         </div>
       </main>
     </div>
