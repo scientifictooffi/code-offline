@@ -138,13 +138,49 @@
   min-width: 0;
 }
 
+/* Правая колонка прокручивается сама, если окна не помещаются: окна не сжимаются до заголовка. */
+.side {
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
 .sidePart[data-part='notes'] {
+  flex: 1 0 auto;
+}
+
+.sidePart[data-part='notes'] > [data-pane='doc-win'] {
   flex: 1 1 auto;
-  min-height: 160px;
+  min-height: 240px;
 }
 
 .sidePart[data-part='notes'] > [data-pane='notes-win'] {
   flex: 1 1 auto;
+  min-height: 180px;
+}
+
+/* тонкие неброские полосы прокрутки (на Windows по умолчанию толстые тёмные) */
+.desk,
+.desk * {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(107, 101, 133, 0.45) transparent;
+}
+
+.desk ::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.desk ::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.desk ::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: rgba(107, 101, 133, 0.45);
+}
+
+.desk ::-webkit-scrollbar-corner {
+  background: transparent;
 }
 
 .sidePart[data-part='widgets'] {
@@ -575,6 +611,12 @@
   backdrop-filter: var(--glass-blur);
   box-shadow: var(--shadow-card);
   min-width: 0;
+}
+
+/* Карточка ограничена по высоте и сама прокручивается: ни один блок внутри не должен сжиматься
+   (иначе блок кода с overflow-x получает min-height 0 и схлопывается до полоски). */
+.action > * {
+  flex-shrink: 0;
 }
 
 .question {
