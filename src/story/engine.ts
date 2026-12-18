@@ -1,5 +1,6 @@
 import type { NodeN } from '@/data/events';
 import type { Session } from '@/session/types';
+import { foldLayer, type LayerEvent, type LayerForm, type LayerPlan } from './layer';
 import type {
   Beat,
   ChatItem,
@@ -9,7 +10,6 @@ import type {
   EpisodeProgress,
   Flags,
   NodeResult,
-  ReactionRule,
   Speaker,
   Tab,
   TermLine,
@@ -87,7 +87,6 @@ export function isStop(beat: Beat): boolean {
     beat.kind === 'narr' ||
     beat.kind === 'note' ||
     beat.kind === 'video' ||
-    beat.kind === 'bonus' ||
     beat.kind === 'choice' ||
     beat.kind === 'story'
   );
@@ -137,7 +136,8 @@ export function buildView(
   picks: Picks,
   hints: string[],
   botName: string,
-  reactions?: ReactionRule,
+  /** События слоя, строки которых попадают в чат (встроенная форма). */
+  layerChat: LayerEvent[] = [],
 ): View {
   const chat: ChatItem[] = [];
   const notes: string[] = [];
@@ -145,11 +145,21 @@ export function buildView(
   let terminal: TermLine[] = [];
   let doc = null as View['doc'];
   let clock = '9:00';
+  const pushLayer = (i: number, phase: 'before' | 'after') => {
+    for (const e of layerChat) {
+      if (e.at !== i || (e.phase ?? 'after') !== phase) continue;
+      for (const line of e.chat ?? []) {
+        if (line.kind === 'msg') chat.push({ kind: 'msg', from: line.from, text: line.text, time: clock, layer: true });
+        else chat.push({ kind: line.kind, text: line.text, time: clock, layer: true });
+      }
+    }
+  };
   for (let i = 0; i <= pos && i < list.length; i++) {
     const { beat, flags } = list[i];
+    if (beat.kind === 'clock') clock = beat.time;
+    pushLayer(i, 'before');
     switch (beat.kind) {
       case 'clock':
-        clock = beat.time;
         break;
       case 'msg':
         chat.push({ kind: 'msg', from: beat.from, text: fmt(beat.text, botName), time: clock });
@@ -184,14 +194,10 @@ export function buildView(
         if (beat.kind === 'choice' && beat.hint && hints.includes(beat.node)) {
           chat.push({ kind: 'msg', from: 'daniyar' satisfies Speaker, text: beat.hint, time: clock });
         }
-        if (reactions && option) {
-          for (const text of reactions(beat.node, nodeResults(list.slice(0, i + 1), picks, hints))) {
-            chat.push({ kind: 'reaction', text, time: clock });
-          }
-        }
         break;
       }
     }
+    pushLayer(i, 'after');
   }
   return { chat, code, terminal, notes, doc, clock, focus: focusFor(list, pos) };
 }
@@ -219,22 +225,14 @@ export function nodeResults(list: Expanded[], picks: Picks, hints: string[]): Pa
   return nodes;
 }
 
-/** Узлы, закрытые к позиции pos: верный выбор или шаг истории с пометкой closes. */
-export function closedNodes(list: Expanded[], pos: number, picks: Picks): NodeN[] {
-  const out: NodeN[] = [];
-  for (let i = 0; i <= pos && i < list.length; i++) {
-    const { beat } = list[i];
-    if (beat.closes && !out.includes(beat.closes)) out.push(beat.closes);
-    if (beat.kind === 'choice' && beat.options.find((o) => o.id === picks[beat.node])?.correct === true) {
-      if (!out.includes(beat.node as NodeN)) out.push(beat.node as NodeN);
-    }
-  }
-  return out;
+/** Узлы, которые закрывает шаг (код исправлен). */
+export function closesOf(beat: Beat): NodeN[] {
+  return beat.closes === undefined ? [] : Array.isArray(beat.closes) ? beat.closes : [beat.closes];
 }
 
 export interface ProgressInput {
   episode: EpisodeNo;
-  gameLayer: boolean;
+  form: LayerForm | null;
   botName: string;
   script: Beat[];
   initial: Flags;
@@ -242,16 +240,16 @@ export interface ProgressInput {
   hints: string[];
   list: Expanded[];
   pos: number;
-  sceneOpen?: boolean;
-  bonus?: EpisodeProgress['bonus'];
+  layer?: LayerPlan | null;
 }
 
 export function buildProgress(i: ProgressInput): EpisodeProgress {
   const nodes = nodeResults(i.list, i.picks, i.hints);
   const clock = buildView(i.list, i.pos, i.picks, i.hints, i.botName).clock;
+  const folded = i.layer ? foldLayer(i.layer, i.pos) : null;
   return {
     episode: i.episode,
-    gameLayer: i.gameLayer,
+    form: i.form,
     botName: i.botName,
     clock,
     flags: finalFlags(i.script, i.initial, i.picks),
@@ -259,15 +257,8 @@ export function buildProgress(i: ProgressInput): EpisodeProgress {
     correctCount: Object.values(nodes).filter((n) => n?.correct).length,
     hintsUsed: i.hints.length,
     atEnd: isEnd(i.list, i.pos, i.picks),
-    closed: closedNodes(i.list, i.pos, i.picks),
-    sceneOpen: i.sceneOpen === true,
-    bonus: i.bonus ?? {},
+    layer: folded && i.form ? { form: i.form, ...folded } : null,
   };
-}
-
-/** Без игрового слоя дополнительных вопросов нет: шаги bonus выбрасываются, сюжет остаётся прежним. */
-export function withoutBonus(script: Beat[]): Beat[] {
-  return script.some((b) => b.kind === 'bonus') ? script.filter((b) => b.kind !== 'bonus') : script;
 }
 
 /** Правило финала из сценария. */

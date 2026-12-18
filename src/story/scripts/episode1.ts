@@ -111,8 +111,6 @@ export const EPISODE1: Beat[] = [
     ],
   },
   { kind: 'narr', text: 'Аружан исправляет код, и бот здоровается правильно.', when: (f) => f.name_bug, closes: 'N1' },
-  // игровой слой: дополнительный вопрос после исправления (без слоя шаг выбрасывается)
-  { kind: 'bonus', node: 'N1', when: (f) => f.name_bug },
 
   // Сцена 1.2 · 11:30 · N2 «Заказ»
   { kind: 'clock', time: '11:30' },
@@ -186,7 +184,6 @@ export const EPISODE1: Beat[] = [
     ],
   },
   { kind: 'narr', text: 'Код исправлен, бот считает чек.', when: (f) => f.type_bug, closes: 'N2' },
-  { kind: 'bonus', node: 'N2', when: (f) => f.type_bug },
 
   // Сцена 1.3 · 13:00 · конец эпизода
   { kind: 'clock', time: '13:00' },

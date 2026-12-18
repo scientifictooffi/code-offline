@@ -25,9 +25,7 @@ export type EventPayload =
   | { type: 'intro_shown'; data: Record<string, never> }
   | { type: 'intro_done'; data: Record<string, never> }
   | { type: 'bot_named'; data: { length: number } }
-  | { type: 'bonus_shown'; data: { node: NodeN } }
-  | { type: 'bonus_answer'; data: { node: NodeN; option: string; correct: boolean; ms: number } }
-  | { type: 'mood_change'; data: { node: NodeN; reason: 'wrong' | 'bonus'; from: number; to: number } }
+  | { type: 'mood_change'; data: { node: NodeN; reason: 'wrong' | 'fixed'; from: number; to: number; form: string } }
   | { type: 'ending'; data: { ending: string; secret_task: boolean } };
 
 export type EventType = EventPayload['type'];

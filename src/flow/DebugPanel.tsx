@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useStore } from 'zustand';
+import { layerFormFor } from '@/session/cells';
 import { STEPS } from './steps';
 import type { Runtime } from './runtime';
 import styles from './DebugPanel.module.css';
@@ -22,7 +23,7 @@ export function DebugPanel({ runtime, onReset }: { runtime: Runtime; onReset?: (
         Свернуть
       </button>
       <span className={styles.cell}>
-        {session.cell} · gameLayer {session.group === 1 ? 'эп.2' : 'эп.1'} · {session.step}
+        {session.cell} · эп.1 {layerFormFor(session.group, 1)}, эп.2 {layerFormFor(session.group, 2)} · {session.step}
       </span>
       <label className={styles.row}>
         Шаг

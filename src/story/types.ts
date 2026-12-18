@@ -1,4 +1,5 @@
 import type { NodeN, NodeR } from '@/data/events';
+import type { LayerForm, LayerView } from './layer';
 
 export type EpisodeNo = 1 | 2;
 export type NodeId = NodeN | NodeR;
@@ -43,8 +44,8 @@ interface Base {
   when?: (flags: Flags) => boolean;
   /** Подпись кнопки продвижения вместо «Далее». */
   button?: string;
-  /** После этого шага учебный узел считается закрытым (код исправлен); для трекера игрового слоя. */
-  closes?: NodeN;
+  /** После этого шага учебные узлы считаются закрытыми (код исправлен): рейтинг возвращается, задача выполнена. */
+  closes?: NodeN | NodeN[];
 }
 
 export interface MsgBeat extends Base {
@@ -116,14 +117,7 @@ export interface ChoiceBeat extends Base {
   hint?: string;
 }
 
-/** Дополнительный вопрос по узлу (игровой слой). В эпизоде без слоя такие шаги выбрасываются из сценария. */
-export interface BonusBeat extends Base {
-  kind: 'bonus';
-  node: NodeN;
-}
-
 export type Beat =
-  | BonusBeat
   | MsgBeat
   | NarrBeat
   | NoteBeat
@@ -139,12 +133,15 @@ export type EndingId = 'clean' | 'hotfix' | 'complaints';
 
 export type Tab = 'chat' | 'code' | 'notes';
 
+/** layer: true — реплика или строка игрового слоя; это не сюжет, сюжетные выборки её игнорируют. */
 export type ChatItem =
-  | { kind: 'msg'; from: Speaker; text: string; time: string }
+  | { kind: 'msg'; from: Speaker; text: string; time: string; layer?: true }
   | { kind: 'narr'; text: string; time: string }
   | { kind: 'video'; n: VideoNo; title: string; duration: string; time: string }
-  /** Реакция Данияра игрового слоя: значок в потоке чата, реплик не меняет. */
-  | { kind: 'reaction'; text: string; time: string };
+  /** Реакция Данияра игрового слоя: значок в потоке чата. */
+  | { kind: 'reaction'; text: string; time: string; layer: true }
+  /** Системная строка игрового слоя. */
+  | { kind: 'sys'; text: string; time: string; layer: true };
 
 /** Всё, что видно на рабочем столе в данный момент. */
 export interface View {
@@ -164,34 +161,22 @@ export interface NodeResult {
   hintBefore: boolean;
 }
 
-/** Данные о ходе эпизода для игрового слоя (трекер, кольцо, таймер, секретная задача). */
+/** Данные о ходе эпизода для игрового слоя. */
 export interface EpisodeProgress {
   episode: EpisodeNo;
-  gameLayer: boolean;
+  /** Форма слоя в этом эпизоде; null — слоя нет. */
+  form: LayerForm | null;
   botName: string;
   /** Время истории, «ч:мм». */
   clock: string;
   flags: Flags;
   /** Пройденные учебные узлы эпизода: верно ли с первого раза и открывали ли подсказку. */
   nodes: Partial<Record<NodeN, NodeResult>>;
-  /** Сколько учебных узлов этого эпизода пройдено верно (для кольца и секретной задачи). */
+  /** Сколько учебных узлов этого эпизода пройдено верно. */
   correctCount: number;
   hintsUsed: number;
   /** Последняя сцена эпизода показана. */
   atEnd: boolean;
-  /** Учебные узлы, закрытые к этому моменту: решены верно или исправлены историей. */
-  closed: NodeN[];
-  /** Сейчас показана сцена перед завершением эпизода (секретная задача). */
-  sceneOpen: boolean;
-  /** Ответы на дополнительные вопросы (игровой слой). */
-  bonus: Partial<Record<NodeN, BonusResult>>;
+  /** Состояние и события игрового слоя; null, если слоя нет. */
+  layer: LayerView | null;
 }
-
-/** Ответ на дополнительный вопрос: одна попытка. */
-export interface BonusResult {
-  option: string;
-  correct: boolean;
-}
-
-/** Правило реакций: какие значки добавить в чат сразу после выбора в узле. */
-export type ReactionRule = (node: NodeId, results: Partial<Record<NodeN, NodeResult>>) => string[];

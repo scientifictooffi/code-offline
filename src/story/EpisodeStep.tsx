@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ActionCard, Desk, VideoOverlay, type NextAction, type VideoAction } from '@/desktop';
 import type { SessionPatch } from '@/session/types';
-import { gameLayerFor } from '@/session/cells';
 import type { StepProps } from '@/flow/types';
 import { useSceneKeys } from '@/player/useSceneKeys';
 import {
@@ -16,14 +15,12 @@ import {
   nextPos,
   pathString,
   pendingChoice,
-  withoutBonus,
 } from './engine';
 import { selectBotName, useStoryExtensions } from './extensions';
 import { Intro } from './Intro';
 import { freshState, loadState, saveState, storyKey, type StoryState } from './persist';
 import { SCRIPTS } from './scripts';
-import type { BonusResult, EpisodeNo, VideoNo } from './types';
-import type { NodeN } from '@/data/events';
+import type { EpisodeNo, VideoNo } from './types';
 
 const VIDEOS: Record<EpisodeNo, [VideoNo, VideoNo]> = { 1: [1, 2], 2: [3, 4] };
 
@@ -42,8 +39,8 @@ function initState(storage: Storage, key: string, script: ReturnType<typeof expa
 /** Один эпизод истории: рабочий стол, ход по шагам сценария, сохранение позиции, события и complete. */
 export function EpisodeStep({ episode, session, complete, log }: Props) {
   const ext = useStoryExtensions();
-  const script = useMemo(() => (ext.Bonus ? SCRIPTS[episode] : withoutBonus(SCRIPTS[episode])), [episode, ext.Bonus]);
-  const gameLayer = gameLayerFor(session.group, episode);
+  const script = SCRIPTS[episode];
+  const form = ext.form ?? null;
   const botName = selectBotName(session, ext);
   const initial = useMemo(() => (episode === 1 ? emptyFlags() : flagsFromSession(session)), [episode, session]);
   const key = storyKey(session, episode);
@@ -53,9 +50,8 @@ export function EpisodeStep({ episode, session, complete, log }: Props) {
   );
   const stateRef = useRef(state);
   const [openVideo, setOpenVideo] = useState<VideoNo | null>(null);
-  const [scene, setScene] = useState(false);
   const gate = ext.gate;
-  const [gateOpen, setGateOpen] = useState(() => gate?.position === 'start' && gate.shouldShow(session));
+  const [gateOpen, setGateOpen] = useState(false);
   const introOpen = episode === 1 && !state.introDone;
   const finishing = useRef(false);
 
@@ -69,21 +65,23 @@ export function EpisodeStep({ episode, session, complete, log }: Props) {
   );
 
   const list = useMemo(() => expand(script, initial, state.picks), [script, initial, state.picks]);
+  const flags = useMemo(() => finalFlags(script, initial, state.picks), [script, initial, state.picks]);
+  const plan = useMemo(
+    () => ext.deriveLayer?.({ episode, list, picks: state.picks, flags, botName }) ?? null,
+    [ext, episode, list, state.picks, flags, botName],
+  );
   const view = useMemo(
-    () => buildView(list, state.pos, state.picks, state.hints, botName, ext.reactions),
-    [list, state.pos, state.picks, state.hints, botName, ext.reactions],
+    () => buildView(list, state.pos, state.picks, state.hints, botName, form === 'inner' && plan ? plan.events : []),
+    [list, state.pos, state.picks, state.hints, botName, form, plan],
   );
   const current = list[state.pos]?.beat ?? null;
   const choice = pendingChoice(list, state.pos, state.picks);
   const atEnd = isEnd(list, state.pos, state.picks);
-  const bonusNode: NodeN | null = current?.kind === 'bonus' ? current.node : null;
-  const bonusAnswer = bonusNode ? (state.bonus[bonusNode] ?? null) : null;
-  const bonusPending = bonusNode !== null && bonusAnswer === null;
   const progress = useMemo(
     () =>
       buildProgress({
         episode,
-        gameLayer,
+        form,
         botName,
         script,
         initial,
@@ -91,10 +89,9 @@ export function EpisodeStep({ episode, session, complete, log }: Props) {
         hints: state.hints,
         list,
         pos: state.pos,
-        sceneOpen: scene,
-        bonus: state.bonus,
+        layer: plan,
       }),
-    [episode, gameLayer, botName, script, initial, state.picks, state.hints, list, state.pos, scene, state.bonus],
+    [episode, form, botName, script, initial, state.picks, state.hints, list, state.pos, plan],
   );
 
   // первое сохранение: позиция «первая остановка» должна пережить перезагрузку
@@ -110,7 +107,7 @@ export function EpisodeStep({ episode, session, complete, log }: Props) {
     const [v1, v2] = VIDEOS[episode];
     const pct = (n: VideoNo) => Math.round(s.videoPct[String(n)] ?? 0);
     const common: SessionPatch = {
-      [`ep${episode}_game`]: gameLayer,
+      [`ep${episode}_game`]: form,
       [`ep${episode}_ms`]: Date.now() - s.startedAt,
       [`hints_ep${episode}`]: s.hints.length,
       [`video_pct_${v1}`]: pct(v1),
@@ -131,18 +128,12 @@ export function EpisodeStep({ episode, session, complete, log }: Props) {
         path: pathString(flags),
       };
     }
-    // Поля игрового слоя пишет только игровой эпизод: иначе эпизод без слоя затёр бы значения первого.
     const merged: SessionPatch = { ...patch, ...ext.completePatch?.(progress, session), ...extra };
     if (episode === 2) {
       const secret = merged.secret_task !== undefined ? merged.secret_task : session.secret_task;
       log({ type: 'ending', data: { ending: endingFor(flags), secret_task: secret === true } });
     }
     complete(merged);
-  };
-
-  const requestFinish = () => {
-    if (ext.beforeComplete?.shouldShow(progress)) setScene(true);
-    else finish();
   };
 
   const pick = (optionId: string) => {
@@ -180,43 +171,27 @@ export function EpisodeStep({ episode, session, complete, log }: Props) {
     commit({ ...s, hints: [...s.hints, c.node] });
   };
 
-  // показ дополнительного вопроса пишется в журнал один раз (флаг переживает перезагрузку)
-  useEffect(() => {
-    if (!bonusNode) return;
-    const s = stateRef.current;
-    if (s.bonusShown.includes(bonusNode)) return;
-    log({ type: 'bonus_shown', data: { node: bonusNode } });
-    commit({ ...s, bonusShown: [...s.bonusShown, bonusNode] });
-  }, [bonusNode, log, commit]);
-
-  const answerBonus = (result: BonusResult) => {
-    const s = stateRef.current;
-    const beat = expand(script, initial, s.picks)[s.pos]?.beat;
-    if (beat?.kind !== 'bonus' || s.bonus[beat.node]) return;
-    log({
-      type: 'bonus_answer',
-      data: { node: beat.node, option: result.option, correct: result.correct, ms: Date.now() - s.since },
-    });
-    commit({ ...s, bonus: { ...s.bonus, [beat.node]: result } });
+  const closeGate = () => {
+    setGateOpen(false);
+    next();
   };
 
   const videoBlocked = current?.kind === 'video' && !state.videoDone[String(current.n)];
-  const canNext = !choice && !bonusPending && !videoBlocked && !scene && !gateOpen && !introOpen && openVideo === null;
+  const canNext = !choice && !videoBlocked && !gateOpen && !introOpen && openVideo === null;
 
   const next = () => {
     const s = stateRef.current;
     const l = expand(script, initial, s.picks);
     if (pendingChoice(l, s.pos, s.picks)) return;
     const beat = l[s.pos]?.beat;
-    if (beat?.kind === 'bonus' && !s.bonus[beat.node]) return;
     if (beat?.kind === 'video' && !s.videoDone[String(beat.n)]) return;
     if (isEnd(l, s.pos, s.picks)) {
-      requestFinish();
+      finish();
       return;
     }
-    if (gate?.position === 'beforeLearning' && gate.shouldShow(session)) {
+    if (gate?.shouldShow(session)) {
       const target = nextPos(l, s.pos);
-      if (l.slice(s.pos + 1, target + 1).some((e) => e.beat.kind === 'choice')) {
+      if (l.slice(s.pos + 1, target + 1).some((e) => gate.triggerAt(e.beat))) {
         setGateOpen(true);
         return;
       }
@@ -228,7 +203,7 @@ export function EpisodeStep({ episode, session, complete, log }: Props) {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || openVideo !== null || scene || gateOpen || introOpen) return;
+      if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || openVideo !== null || gateOpen || introOpen) return;
       const i = Number(e.key) - 1;
       if (!choice || !Number.isInteger(i) || i < 0 || i >= choice.options.length) return;
       if (e.target instanceof HTMLElement && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
@@ -265,9 +240,7 @@ export function EpisodeStep({ episode, session, complete, log }: Props) {
       };
 
   const openMeta = openVideo !== null ? view.chat.find((c) => c.kind === 'video' && c.n === openVideo) : null;
-  const Scene = ext.beforeComplete?.Scene;
   const GateScene = gate?.Scene;
-  const BonusCard = ext.Bonus;
   const Observer = ext.Observer;
 
   return (
@@ -277,30 +250,19 @@ export function EpisodeStep({ episode, session, complete, log }: Props) {
         focusKey={state.pos}
         progress={progress}
         ext={ext}
+        chatTail={gateOpen && GateScene && gate?.inline && !introOpen ? <GateScene session={session} log={log} proceed={closeGate} /> : null}
         videoPct={state.videoPct}
         videoDone={state.videoDone}
         onOpenVideo={setOpenVideo}
         action={
-          bonusNode && BonusCard ? (
-            <BonusCard
-              key={bonusNode}
-              node={bonusNode}
-              session={session}
-              answer={bonusAnswer}
-              onAnswer={answerBonus}
-              nextLabel={current?.button ?? 'Далее'}
-              onNext={next}
-            />
-          ) : (
-            <ActionCard
-              choice={choice}
-              hintUsed={choice ? state.hints.includes(choice.node) : false}
-              onPick={pick}
-              onHint={hint}
-              next={nextAction}
-              onNext={next}
-            />
-          )
+          <ActionCard
+            choice={choice}
+            hintUsed={choice ? state.hints.includes(choice.node) : false}
+            onPick={pick}
+            onHint={hint}
+            next={nextAction}
+            onNext={next}
+          />
         }
       />
       {Observer ? <Observer progress={progress} log={log} videoOpen={openVideo !== null} /> : null}
@@ -316,17 +278,7 @@ export function EpisodeStep({ episode, session, complete, log }: Props) {
         />
       ) : null}
       {introOpen ? <Intro log={log} onDone={() => commit({ ...stateRef.current, introDone: true })} /> : null}
-      {gateOpen && GateScene && !introOpen ? (
-        <GateScene
-          session={session}
-          log={log}
-          proceed={() => {
-            setGateOpen(false);
-            if (gate?.position === 'beforeLearning') next();
-          }}
-        />
-      ) : null}
-      {scene && Scene ? <Scene progress={progress} log={log} proceed={(extra) => finish(extra)} /> : null}
+      {gateOpen && GateScene && !gate?.inline && !introOpen ? <GateScene session={session} log={log} proceed={closeGate} /> : null}
     </>
   );
 }

@@ -1,7 +1,7 @@
 import { readJson, writeJson } from '@/data/kv';
 import { NS_DEV, NS_MAIN } from '@/flow/runtime';
 import type { Session } from '@/session/types';
-import type { BonusResult, EpisodeNo } from './types';
+import type { EpisodeNo } from './types';
 
 /** Что переживает перезагрузку страницы: выборы, позиция и просмотр видео. Флаги выводятся из выборов. */
 export interface StoryState {
@@ -17,10 +17,6 @@ export interface StoryState {
   startedAt: number;
   /** Когда показан текущий шаг (для ms выбора). */
   since: number;
-  /** Дополнительные вопросы игрового слоя: ответ по узлу (одна попытка). */
-  bonus: Record<string, BonusResult>;
-  /** Узлы, для которых вопрос уже показан и записан в журнал (после перезагрузки не повторяется). */
-  bonusShown: string[];
   /** Вводный экран эпизода 1 закрыт. */
   introDone: boolean;
 }
@@ -32,10 +28,11 @@ export function storyKey(session: Pick<Session, 'isTest' | 'sessionId'>, episode
 }
 
 export function freshState(now: number): StoryState {
-  return { v: 1, picks: {}, pos: -1, hints: [], videoPct: {}, videoDone: {}, startedAt: now, since: now, bonus: {}, bonusShown: [], introDone: false };
+  return { v: 1, picks: {}, pos: -1, hints: [], videoPct: {}, videoDone: {}, startedAt: now, since: now, introDone: false };
 }
 
 export function loadState(storage: Storage, key: string): StoryState | null {
+  // старые сохранения могут содержать bonus и bonusShown: лишние поля просто не читаются
   const raw = readJson<Partial<StoryState> | null>(storage, key, null);
   if (!raw || raw.v !== 1 || typeof raw.pos !== 'number' || typeof raw.picks !== 'object' || raw.picks === null) {
     return null;
@@ -49,8 +46,6 @@ export function loadState(storage: Storage, key: string): StoryState | null {
     videoDone: raw.videoDone ?? {},
     startedAt: raw.startedAt ?? Date.now(),
     since: raw.since ?? Date.now(),
-    bonus: raw.bonus && typeof raw.bonus === 'object' ? raw.bonus : {},
-    bonusShown: Array.isArray(raw.bonusShown) ? raw.bonusShown : [],
     // старые сохранения без поля: эпизод уже идёт, вводный экран не показываем
     introDone: typeof raw.introDone === 'boolean' ? raw.introDone : true,
   };

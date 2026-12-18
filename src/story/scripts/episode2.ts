@@ -114,7 +114,7 @@ export const EPISODE2: Beat[] = [
         fill: 'or',
         correct: false,
         set: { logic_bug: true },
-        branch: [{ kind: 'msg', from: 'aruzhan', text: 'Протестирую вечером, Гүлнар апай уже звонит.' }],
+        branch: [{ kind: 'msg', from: 'aruzhan', text: 'Протестирую вечером, Гульнар апай уже звонит.' }],
       },
       {
         id: 'and',
@@ -233,7 +233,7 @@ export const EPISODE2: Beat[] = [
       { k: 'table', rows: checkRows(f, true) },
     ],
   },
-  { kind: 'narr', text: 'Аружан исправляет код.', when: hotfix },
+  { kind: 'narr', text: 'Аружан исправляет код.', when: hotfix, closes: ['N3', 'N4'] },
   { kind: 'clock', time: '18:00', when: hotfix },
   {
     kind: 'msg',
@@ -299,17 +299,13 @@ export const EPISODE2: Beat[] = [
     button: 'Исправить',
   },
   { kind: 'code', text: (f) => finalCode(f, true), when: complaints },
-  { kind: 'narr', text: 'Аружан исправляет бота.', when: complaints },
+  { kind: 'narr', text: 'Аружан исправляет бота.', when: complaints, closes: ['N3', 'N4'] },
   {
     kind: 'msg',
     from: 'daniyar',
     when: complaints,
     text: 'Ошибаются все. Завтра перед запуском — три тестовых гостя.',
   },
-
-  // Игровой слой: дополнительные вопросы по узлам с ошибкой, когда ошибка уже раскрыта и объяснена
-  { kind: 'bonus', node: 'N3', when: (f) => f.order_bug },
-  { kind: 'bonus', node: 'N4', when: (f) => f.logic_bug },
 
   // Выплаты за предыдущие решения (в любом финале)
   { kind: 'msg', from: 'timur', when: (f) => f.name_bug, text: 'Сегодня бот хотя бы знает, что я не name.' },

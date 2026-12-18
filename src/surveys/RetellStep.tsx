@@ -52,7 +52,7 @@ export function RetellStep({ session, complete, log }: StepProps) {
         maxLength={400}
       />
       <TextArea
-        label="Почему Гүлнар апай и гости в финале отреагировали именно так?"
+        label="Почему Гульнар апай и гости в финале отреагировали именно так?"
         hint="Можно пропустить."
         value={r3}
         onChange={setR3}
